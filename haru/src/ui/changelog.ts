@@ -17,6 +17,13 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.14',
+    date: '2026-11-29',
+    items: [
+      '글머리 목록의 점이 글자보다 아래에 있던 것을 글자 가운데 높이로 맞췄어요',
+    ],
+  },
+  {
     version: '2.13',
     date: '2026-11-29',
     items: [

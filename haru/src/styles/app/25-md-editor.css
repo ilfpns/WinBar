@@ -21,7 +21,8 @@ md-editor .md-l.h3 { font-size: 1.14em; }
 /* a bullet: a dot where the dash was */
 md-editor .mk-li::before {
   content: ""; display: inline-block; width: 6px; height: 6px; margin: 0 calc(1.3 * var(--md-fs) - 6px) 0 calc(.35 * var(--md-fs));
-  border-radius: 50%; background: var(--text-muted); vertical-align: middle; position: relative; top: -1px;
+  /* its mark has no font size, so "middle" would sit on the baseline: lift it to the middle of the letters instead */
+  border-radius: 50%; background: var(--text-muted); vertical-align: calc(var(--md-fs) * .36 - 3px);
 }
 md-editor .md-l[style*="--ind: 1"] .mk-li::before { background: none; box-shadow: inset 0 0 0 1.5px var(--text-muted); }
 md-editor .mk-ol { color: var(--text-muted); font-variant-numeric: tabular-nums; padding-right: .15em; }
