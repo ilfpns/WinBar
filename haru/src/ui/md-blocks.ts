@@ -163,9 +163,6 @@ export class BlockGutter {
     const y0 = e.clientY;
     let dragging = false;
     let to = -1;
-    try {
-      grip.setPointerCapture(e.pointerId);
-    } catch { /* drags while over the handle */ }
     const lines = () => [...this.ed.children] as HTMLElement[];
     const move = (ev: PointerEvent) => {
       if (!dragging && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
@@ -175,6 +172,14 @@ export class BlockGutter {
         this.drop ??= Object.assign(document.createElement('div'), { className: 'md-drop' });
         document.body.append(this.drop);
       }
+      // away from the text (well outside the editor): no place to drop, and letting go there moves nothing
+      const box = this.ed.getBoundingClientRect();
+      if (ev.clientX < box.left - 80 || ev.clientX > box.right + 80 || ev.clientY < box.top - 40 || ev.clientY > box.bottom + 40) {
+        to = -1;
+        this.drop!.style.display = 'none';
+        return;
+      }
+      this.drop!.style.display = '';
       // the gap nearest the pointer: before line k (k = lines.length: after the last)
       const all = lines();
       let best = all.length;
@@ -194,20 +199,33 @@ export class BlockGutter {
       to = best;
       Object.assign(this.drop!.style, { left: `${x}px`, top: `${y - 1}px`, width: `${w}px` });
     };
-    const up = () => {
-      grip.removeEventListener('pointermove', move);
-      grip.removeEventListener('pointerup', up);
-      grip.removeEventListener('pointercancel', up);
+    // followed on the whole window, and ended however it ends (released anywhere, cancelled, the window left):
+    // the drop bar never stays behind
+    const end = (drop: boolean) => {
+      removeEventListener('pointermove', move);
+      removeEventListener('pointerup', onUp);
+      removeEventListener('pointercancel', onCancel);
+      removeEventListener('blur', onCancel);
+      removeEventListener('keydown', onKey, true);
       this.drop?.remove();
       lines().forEach((l) => l.classList.remove('md-dragging'));
       if (dragging) {
-        if (to >= 0) this.ed.moveBlock(from, to);
+        if (drop && to >= 0) this.ed.moveBlock(from, to);
         this.hide();
-      } else this.openMenu(from, grip);
+      } else if (drop) this.openMenu(from, grip);
     };
-    grip.addEventListener('pointermove', move);
-    grip.addEventListener('pointerup', up);
-    grip.addEventListener('pointercancel', up);
+    const onUp = () => end(true);
+    const onCancel = () => end(false);
+    const onKey = (ev: KeyboardEvent) => {
+      if (ev.key !== 'Escape') return;
+      ev.preventDefault();
+      end(false);
+    };
+    addEventListener('pointermove', move);
+    addEventListener('pointerup', onUp);
+    addEventListener('pointercancel', onCancel);
+    addEventListener('blur', onCancel);
+    addEventListener('keydown', onKey, true);
   }
 
   private openMenu(i: number, at: HTMLElement): void {

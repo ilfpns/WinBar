@@ -17,6 +17,15 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.16',
+    date: '2026-11-29',
+    items: [
+      '블록을 끌다가 놓은 뒤 파란 선이 화면에 남던 문제를 고쳤어요 (창 밖에서 놓기·Esc·창 전환 모두 정리)',
+      '편집기 밖 멀리에서 놓으면 블록이 맨 끝으로 가던 것을 취소로 바꿨어요',
+      'Shift+Enter 줄은 Enter 줄보다 촘촘해요: 목록 항목 안에서도, 일반 글(같은 문단)에서도. 읽기 화면도 같아요',
+    ],
+  },
+  {
     version: '2.15',
     date: '2026-11-29',
     items: [

@@ -25,6 +25,9 @@
 .md-view h3 { font-size: 1.12em; }
 .md-view :is(h4, h5, h6) { font-size: 1em; }
 .md-view p { margin: 0 0 .7em; }
+/* a paragraph's lines (Enter) stand a little apart; a soft break (Shift+Enter) stays close */
+.md-ln { display: block; }
+.md-view .md-ln + .md-ln { margin-top: .3em; }
 .md-view :is(ul, ol) { margin: 0 0 .7em; padding-left: 1.3em; }
 .md-view li { margin: .15em 0; }
 .md-view li::marker { color: var(--text-subtle); }

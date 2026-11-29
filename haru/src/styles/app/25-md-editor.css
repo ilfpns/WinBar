@@ -25,7 +25,9 @@ md-editor .mk-li::before {
   border-radius: 50%; background: var(--text-muted); vertical-align: calc(var(--md-fs) * .36 - 3px);
 }
 md-editor .md-l[style*="--ind: 1"] .mk-li::before { background: none; box-shadow: inset 0 0 0 1.5px var(--text-muted); }
-/* a line carried on inside a list item (Shift+Enter): in line with the item's words */
+/* a line carried on inside a list item (Shift+Enter): in line with the item's words, and closer to the line above
+   than the next item is (a break inside the item, not a new one) */
+md-editor .md-l.cont { margin-top: calc(var(--md-fs) * -.32); }
 md-editor .md-l.cont-li { padding-left: calc(var(--ind, 0) * 1.5em + 1.65 * var(--md-fs)); }
 md-editor .md-l.cont-task { padding-left: calc(var(--ind, 0) * 1.5em + 26px); }
 md-editor .md-l.cont-ol { padding-left: calc(var(--ind, 0) * 1.5em + 1.17em); }

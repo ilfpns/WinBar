@@ -62,8 +62,17 @@ export function renderMarkdown(src: string, imageUrl?: (id: string) => string | 
   /** The callout being read: its kind and lines (a run of `> [!kind]` lines is one box). */
   let callout: { kind: string; lines: string[] } | null = null;
 
+  // a paragraph's lines: each one its own line (Enter), but a line ending in two spaces (Shift+Enter) goes on
+  // with the next, closer together
   const flushPara = () => {
-    if (para.length) out.push(`<p>${para.map(inline).join('<br>')}</p>`);
+    if (para.length) {
+      const runs: string[][] = [[]];
+      para.forEach((l, k) => {
+        runs.at(-1)!.push(inline(l.replace(/ {2,}$/, '')));
+        if (k < para.length - 1 && !/\S {2}$/.test(l)) runs.push([]);
+      });
+      out.push(`<p>${runs.map((r) => `<span class="md-ln">${r.join('<br>')}</span>`).join('')}</p>`);
+    }
     para = [];
   };
   // nested lists: a deeper item opens a list inside the item before it (never more than one level at a time)

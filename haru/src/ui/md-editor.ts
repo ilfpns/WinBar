@@ -186,6 +186,9 @@ export class MdEditor extends HTMLElement {
       if (kind === 'li' || kind === 'ol' || kind === 'task') item = { kind, indent: w.indent, lead };
       else if (item && w.cls === 'md-l' && w.src.trim() && lead > item.lead) want[i] = { ...contLine(w.src, item.kind, item.indent), src: w.src };
       else if (!want[i]!.cls.includes('cont')) item = null;
+      // plain words after a line that ends in two spaces (Markdown's line break, Shift+Enter) go on the same paragraph
+      const prev = want[i - 1];
+      if (want[i]!.cls === 'md-l' && w.src && prev && /\S {2}$/.test(prev.src) && /^md-l( cont cont-p)?$/.test(prev.cls)) want[i]!.cls = 'md-l cont cont-p';
     });
     // a run of callout lines of one kind is one box: mark which lines carry on from the one above or below
     const kindOf = (src?: string) => (src === undefined ? null : /^\s*> ?\[!(\w+)\]/.exec(src)?.[1]?.toLowerCase() ?? null);
@@ -429,19 +432,25 @@ export class MdEditor extends HTMLElement {
     // words, in a quote or callout the box carries on; elsewhere a plain new line
     if (e.inputType === 'insertLineBreak' && !e.defaultPrevented) {
       e.preventDefault();
-      this.insert(`\n${this.softBreak()}`);
+      this.insert(this.softBreak());
     }
   }
-  /** What a soft break starts its new line with: spaces under a list item's words, a quote's or callout's mark. */
+  /**
+   * What a soft break (Shift+Enter) puts in: a new line with spaces under a list item's words, or a quote's or
+   * callout's mark; in plain words, Markdown's line break (two spaces before it), so the paragraph goes on.
+   */
   private softBreak(): string {
     const v = this.value;
-    const { text } = this.lineAt(v, this.caret());
-    if (this.lineEl()?.classList.contains('cont')) return /^\s*/.exec(text)![0];
+    const c = this.caret();
+    const { start, text } = this.lineAt(v, c);
+    const el = this.lineEl();
+    if (el?.classList.contains('cont') && !el.classList.contains('cont-p')) return `\n${/^\s*/.exec(text)![0]}`;
     const b = blockOf(text);
-    if (!b) return '';
-    if (b.kind === 'li' || b.kind === 'ol' || b.kind === 'task') return ' '.repeat(b.indent.length + b.marker.length);
-    if (b.kind === 'quote' || b.kind === 'callout') return b.indent + b.marker;
-    return '';
+    if (b && (b.kind === 'li' || b.kind === 'ol' || b.kind === 'task')) return `\n${' '.repeat(b.indent.length + b.marker.length)}`;
+    if (b && (b.kind === 'quote' || b.kind === 'callout')) return `\n${b.indent}${b.marker}`;
+    // plain words (not in code, a table or a heading): two spaces end the line, unless it has them already
+    if (!b && text.trim() && !el?.matches('.code, .tr, .fence') && c - start > 0) return / {2}$/.test(v.slice(0, c)) ? '\n' : '  \n';
+    return '\n';
   }
   /** The list item a carried-on line (Shift+Enter) belongs to: the nearest item above it, less indented. */
   private ownerOf(lines: string[], i: number): { indent: string; marker: string } | null {
@@ -516,6 +525,20 @@ export class MdEditor extends HTMLElement {
         this.remember(v, c);
         this.render(lines.join(NL));
         this.placeCaret(e.key === 'Backspace' ? c - gone!.length - 1 : c);
+        this.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+    }
+    // Backspace at the start of a paragraph's soft-broken line joins it back (its two spaces go too)
+    if (e.key === 'Backspace' && !mod && !e.altKey && this.selectionStart === this.selectionEnd && this.lineEl()?.classList.contains('cont-p')) {
+      const v = this.value;
+      const c = this.selectionStart;
+      const { start } = this.lineAt(v, c);
+      if (c === start && v.slice(start - 3, start) === '  \n') {
+        e.preventDefault();
+        this.remember(v, c);
+        this.render(v.slice(0, start - 3) + v.slice(start));
+        this.placeCaret(start - 3);
         this.dispatchEvent(new Event('input', { bubbles: true }));
         return;
       }

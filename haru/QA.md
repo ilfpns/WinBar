@@ -3,6 +3,16 @@
 Haru를 점검한 기록. 새 항목은 맨 위에 적는다. 문제는 번호를 붙이고, 처리 결과(고침 / 보류 / 사양대로)를 함께 적는다.
 점검은 사용자의 브라우저가 아니라 별도의 헤드리스 브라우저(gstack browse, `http://localhost:5288`)에서 한다.
 
+## 2026-11-29 (v2.16) — 끌기 표시선, Shift+Enter 간격
+
+- 증상(사용자 캡처): 파란 가로선(블록 끌기의 놓을 자리 표시)이 화면에 남음.
+  - 원인: 끌기 끝을 손잡이 버튼의 pointerup으로만 받아, 버튼 밖(창 밖 등)에서 놓거나 이벤트를 놓치면 정리가 안 됨.
+  - 처리: 창 전체에서 pointerup·pointercancel·blur·Esc를 받아 항상 정리, 편집기 밖 멀리에서 놓으면 취소(고침).
+  - 확인(별도 헤드리스): 끄는 중 표시선 1개 → 밖에서 놓기·Esc·창 blur 후 0개, 글 그대로. 정상 끌기(셋째 → 맨 위) 동작.
+- 요청: Shift+Enter 줄 간격을 Enter보다 좁게.
+  - 처리: 목록 안 이어진 줄과, 일반 글의 Shift+Enter(끝 공백 두 칸 = Markdown 줄바꿈) 줄을 위로 당김. 읽기 화면은 Enter 줄 사이를 .3em 띄우고 Shift+Enter 줄은 붙임(`.md-ln`).
+  - 확인: 항목→이어진 줄 22.2px, 항목→항목 27.1px / 일반 글 alpha→beta(Shift+Enter) 22.2px, beta→gamma(Enter) 27.1px, 줄 앞 Backspace로 합침, 렌더 `<span class="md-ln">alpha<br>beta</span><span class="md-ln">gamma</span>`. 콘솔 오류 0.
+
 ## 2026-11-29 (v2.15) — Shift+Enter 항목 안 줄바꿈
 
 - 증상(사용자): 목록에서 Shift+Enter로 넘기면 같은 항목이어야 하는데 새 줄(일반 문단)로 됨.
