@@ -1,7 +1,8 @@
 import { icon } from './icons';
 import { IMG_LINE, imageLine } from './markdown';
-import { CALLOUT_ICON, NL, ZW, blockOf, isHiddenMark, isRow, isSep, line, pipesOf, unZW } from './md-draw';
+import { CALLOUT_ICON, COL_END, COL_START, NL, type TextColor, ZW, blockOf, isHiddenMark, isRow, isSep, line, pipesOf, unZW } from './md-draw';
 import { BLOCKS, type EditorCommand, MARKER, type MenuItem, SlashMenu } from './md-menu';
+import { BlockGutter, FormatBar, type Format, type TurnInto } from './md-blocks';
 
 export type { EditorCommand } from './md-menu';
 
@@ -39,9 +40,12 @@ export class MdEditor extends HTMLElement {
   private lastCaret = 0;
   private menu = new SlashMenu(this);
   private menuAt = 0;
+  private bar = new FormatBar(this);
 
   constructor() {
     super();
+    // the + and ⋮⋮ handles beside the block under the pointer (they listen to the editor themselves)
+    new BlockGutter(this);
     this.addEventListener('input', () => this.onInput());
     this.addEventListener('compositionstart', () => {
       this.composing = true;
@@ -73,6 +77,7 @@ export class MdEditor extends HTMLElement {
     });
     this.addEventListener('blur', () => {
       this.closeMenu();
+      this.bar.hide();
       // away from the editor no line is being edited: links and mentions read as chips again
       this.querySelectorAll('.md-l.active').forEach((l) => l.classList.remove('active'));
     });
@@ -80,6 +85,9 @@ export class MdEditor extends HTMLElement {
       if (document.activeElement !== this || this.composing) return;
       this.markActive();
       const sel = getSelection();
+      // a stretch of text chosen: the formatting bar over it
+      if (sel && !sel.isCollapsed && this.contains(sel.anchorNode) && this.contains(sel.focusNode)) this.bar.show();
+      else this.bar.hide();
       const c = this.caret();
       if (sel?.isCollapsed) {
         const { start } = this.lineAt(this.value, c);
@@ -194,6 +202,7 @@ export class MdEditor extends HTMLElement {
       else this.append(div);
     });
     for (const extra of kids.slice(want.length)) extra.remove();
+    this.layoutColumns(lines);
     this.refreshImages();
     this.classList.toggle('empty', !text);
     this.markActive();
@@ -449,6 +458,10 @@ export class MdEditor extends HTMLElement {
       return;
     }
     if (e.isComposing || e.keyCode === 229) return;
+    if (mod && this.shortcut(e)) {
+      e.preventDefault();
+      return;
+    }
     // Backspace at the start of the line after a photo (or Delete at the end of the line before one) takes
     // the photo's line out whole, as a block; joining the two would break the photo's line
     if ((e.key === 'Backspace' || e.key === 'Delete') && !mod && !e.altKey && this.selectionStart === this.selectionEnd) {
@@ -581,6 +594,39 @@ ${newRow}${v.slice(end)}`);
       this.insert(`\n${m[1]}${next}`);
     }
   }
+  /**
+   * Notion's keys: ⌘B bold, ⌘I italic, ⌘⇧X strike, ⌘E code, ⌘⇧H highlight, ⌘K link; ⌘D a copy of the block,
+   * ⌘⇧↑/↓ moves it, ⌘⌥0–8 turns it into text, a heading, a to-do, a list, a quote, a callout or code;
+   * ⌘Enter ticks a to-do. True when the key was one of them.
+   */
+  private shortcut(e: KeyboardEvent): boolean {
+    const k = e.key.toLowerCase();
+    if (!e.altKey) {
+      if (k === 'b' && !e.shiftKey) return this.format('bold'), true;
+      if (k === 'i' && !e.shiftKey) return this.format('italic'), true;
+      if (k === 'x' && e.shiftKey) return this.format('strike'), true;
+      if (k === 'e' && !e.shiftKey) return this.format('code'), true;
+      if (k === 'h' && e.shiftKey) return this.format('hl'), true;
+      if (k === 'k' && !e.shiftKey) return this.format('link'), true;
+      if (k === 'd' && !e.shiftKey) return this.duplicateBlock(this.lineIndexAtCaret()), true;
+      if ((e.key === 'ArrowUp' || e.key === 'ArrowDown') && e.shiftKey) return this.nudgeBlock(e.key === 'ArrowUp' ? -1 : 1), true;
+      if (e.key === 'Enter' && !e.shiftKey) {
+        const i = this.lineIndexAtCaret();
+        const lines = this.value.split(NL);
+        if (!/^\s*[-*] \[[ xX]\] /.test(lines[i] ?? '')) return false;
+        const v = this.value;
+        lines[i] = lines[i]!.replace(/\[([ xX])\]/, (_, c: string) => (c === ' ' ? '[x]' : '[ ]'));
+        this.commit(lines.join(NL), v, this.caret());
+        return true;
+      }
+      return false;
+    }
+    const turn: Record<string, TurnInto> = { Digit0: 'text', Digit1: 'h1', Digit2: 'h2', Digit3: 'h3', Digit4: 'todo', Digit5: 'ul', Digit6: 'ol', Digit7: 'callout', Digit8: 'quote', Digit9: 'code' };
+    const to = turn[e.code];
+    if (!to) return false;
+    this.turnInto(this.lineIndexAtCaret(), to);
+    return true;
+  }
   /** Dragging a photo's corner: it follows the pointer live, and the width goes into its line on release. */
   private onGrip(e: PointerEvent): void {
     const grip = (e.target as Element).closest<HTMLElement>('.md-img-grip');
@@ -663,6 +709,243 @@ ${newRow}${v.slice(end)}`);
     if (link && (e.ctrlKey || e.metaKey)) window.open(link.dataset.href, '_blank', 'noopener');
   }
 
+
+  // ---------- columns: `::: col` starts a column (the first one starts the row of columns), `:::` ends the row.
+  // The lines stay one list (that is the text); a grid puts each column's lines side by side.
+  private layoutColumns(lines: string[]): void {
+    const kids = [...this.childNodes] as HTMLElement[];
+    const any = lines.some((l) => COL_START.test(l));
+    this.classList.toggle('has-cols', any);
+    if (!any) {
+      for (const k of kids) if (k.style?.gridArea) k.style.gridArea = '';
+      return;
+    }
+    let row = 1;
+    let i = 0;
+    while (i < lines.length) {
+      if (!COL_START.test(lines[i]!)) {
+        kids[i]!.style.gridArea = `${row++} / 1 / auto / -1`;
+        i++;
+        continue;
+      }
+      // a row of columns: its columns' lines, until `:::` (or the end)
+      const cols: number[][] = [];
+      while (i < lines.length && !COL_END.test(lines[i]!)) {
+        if (COL_START.test(lines[i]!)) cols.push([]);
+        cols.at(-1)!.push(i);
+        i++;
+      }
+      const span = 12 / Math.min(4, cols.length) | 0;
+      cols.forEach((col, k) => col.forEach((at, r) => {
+        const from = k < 4 ? k * span + 1 : 1;
+        kids[at]!.style.gridArea = `${row + r} / ${from} / auto / span ${span}`;
+      }));
+      row += Math.max(...cols.map((c) => c.length));
+      if (i < lines.length) kids[i]!.style.gridArea = `${row++} / 1 / auto / -1`;
+      i++;
+    }
+  }
+
+  // ---------- the selection, as text offsets
+  /** The selection's start and end in the text (in order). */
+  range(): [number, number] {
+    const sel = getSelection();
+    if (!sel?.anchorNode || !sel.focusNode || !this.contains(sel.anchorNode) || !this.contains(sel.focusNode)) return [this.lastCaret, this.lastCaret];
+    const a = this.offsetOf(sel.anchorNode, sel.anchorOffset);
+    const f = this.offsetOf(sel.focusNode, sel.focusOffset);
+    return a <= f ? [a, f] : [f, a];
+  }
+  private select(start: number, end: number): void {
+    const a = this.caretSpot(start);
+    const b = this.caretSpot(end);
+    if (a && b) getSelection()?.setBaseAndExtent(a[0], a[1], b[0], b[1]);
+  }
+  private commit(next: string, from: string, caret: number, sel?: [number, number]): void {
+    this.remember(from, caret);
+    this.render(next);
+    // the page hears the change first (its redraw puts the caret back), then the words stay chosen
+    this.dispatchEvent(new Event('input', { bubbles: true }));
+    if (sel) this.select(sel[0], sel[1]);
+  }
+
+  /** The marks each inline format puts around words. */
+  private static MARKS: Record<Exclude<Format, 'link'>, [string, string]> = { bold: ['**', '**'], italic: ['*', '*'], strike: ['~~', '~~'], code: ['`', '`'], hl: ['==', '=='] };
+
+  /**
+   * Bold, italic, strike, code or highlight on the selection (each line's words on their own, block marks left
+   * out), or off when it is that already; with nothing chosen the marks go in with the caret between them.
+   * A link wraps the words as [words](…) with the caret where the address goes.
+   */
+  format(kind: Format): void {
+    const v = this.value;
+    const [s, e] = this.range();
+    if (kind === 'link') {
+      const words = v.slice(s, e).replace(/\n/g, ' ');
+      const ins = `[${words}]()`;
+      this.commit(v.slice(0, s) + ins + v.slice(e), v, s);
+      this.placeCaret(s + (words ? ins.length - 1 : 1));
+      return;
+    }
+    const [open, close] = MdEditor.MARKS[kind];
+    this.wrap(v, s, e, open, close);
+  }
+  /** A text colour on the selection (null: back to the text's own colour). */
+  color(name: TextColor | null): void {
+    const v = this.value;
+    const [s, e] = this.range();
+    // already coloured right around it: change or drop that colour
+    const before = /\{(\w+)\}$/.exec(v.slice(Math.max(0, s - 10), s));
+    if (before && v.slice(e, e + 3) === '{/}') {
+      const from = s - before[0].length;
+      const open = name ? `{${name}}` : '';
+      const inner = v.slice(s, e);
+      this.commit(v.slice(0, from) + open + inner + (name ? '{/}' : '') + v.slice(e + 3), v, s, [from + open.length, from + open.length + inner.length]);
+      return;
+    }
+    if (!name) return;
+    this.wrap(v, s, e, `{${name}}`, '{/}');
+  }
+  private wrap(v: string, s: number, e: number, open: string, close: string): void {
+    if (s === e) {
+      this.commit(v.slice(0, s) + open + close + v.slice(e), v, s);
+      this.placeCaret(s + open.length);
+      return;
+    }
+    // on already: the marks come off
+    if (v.slice(s - open.length, s) === open && v.slice(e, e + close.length) === close) {
+      const inner = v.slice(s, e);
+      this.commit(v.slice(0, s - open.length) + inner + v.slice(e + close.length), v, s, [s - open.length, e - open.length]);
+      return;
+    }
+    // each line's part on its own: past its block mark, without the spaces at its ends
+    const parts: [number, number][] = [];
+    let at = v.lastIndexOf('\n', s - 1) + 1;
+    while (at <= e) {
+      const nl = v.indexOf('\n', at);
+      const end = nl === -1 ? v.length : nl;
+      const b = blockOf(v.slice(at, end));
+      let a = Math.max(s, at + (b ? b.indent.length + b.marker.length : 0));
+      let z = Math.min(e, end);
+      while (a < z && v[a] === ' ') a++;
+      while (z > a && v[z - 1] === ' ') z--;
+      if (z > a) parts.push([a, z]);
+      if (nl === -1) break;
+      at = nl + 1;
+    }
+    if (!parts.length) return;
+    let out = v;
+    for (const [a, z] of [...parts].reverse()) out = out.slice(0, a) + open + out.slice(a, z) + close + out.slice(z);
+    const first = parts[0]!;
+    const last = parts.at(-1)!;
+    this.commit(out, v, s, [first[0] + open.length, last[1] + (parts.length - 1) * (open.length + close.length) + open.length]);
+  }
+
+  // ---------- blocks: a line and the lines under it that are indented deeper (its children)
+  /** The line index of `el` (a line of this editor), or -1. */
+  indexOfLine(el: Element): number {
+    return [...this.childNodes].indexOf(el as ChildNode);
+  }
+  private static depth = (l: string) => /^[ \t]*/.exec(l)![0].replace(/\t/g, '  ').length;
+  /** Lines i…end-1 are line i's block. */
+  private blockEnd(lines: string[], i: number): number {
+    const d = MdEditor.depth(lines[i]!);
+    let j = i + 1;
+    if (!lines[i]!.trim()) return j;
+    while (j < lines.length && lines[j]!.trim() && MdEditor.depth(lines[j]!) > d) j++;
+    return j;
+  }
+  private lineIndexAtCaret(): number {
+    return this.value.slice(0, this.range()[0]).split(NL).length - 1;
+  }
+  /** Turns line `i` into another kind of block (its words kept). */
+  turnInto(i: number, kind: TurnInto): void {
+    const v = this.value;
+    const lines = v.split(NL);
+    const text = lines[i];
+    if (text === undefined) return;
+    const m = MARKER.exec(text)!;
+    const words = text.slice(m[0].length);
+    const indent = m[1] ?? '';
+    const prefix: Record<TurnInto, string> = { text: '', h1: '# ', h2: '## ', h3: '### ', ul: '- ', ol: '1. ', todo: '- [ ] ', quote: '| ', callout: '> [!note] ', code: '' };
+    if (kind === 'code') lines.splice(i, 1, '```', words, '```');
+    else lines[i] = (kind.startsWith('h') ? '' : indent) + prefix[kind] + words;
+    const startOf = lines.slice(0, i).join(NL).length + (i ? 1 : 0);
+    this.commit(lines.join(NL), v, this.caret());
+    this.focus();
+    this.placeCaret(startOf + lines[i]!.length + (kind === 'code' ? 4 + words.length - lines[i]!.length : 0));
+  }
+  /** A copy of line i's block right under it. */
+  duplicateBlock(i: number): void {
+    const v = this.value;
+    const lines = v.split(NL);
+    if (i < 0 || i >= lines.length) return;
+    const end = this.blockEnd(lines, i);
+    lines.splice(end, 0, ...lines.slice(i, end));
+    this.commit(lines.join(NL), v, this.caret());
+  }
+  deleteBlock(i: number): void {
+    const v = this.value;
+    const lines = v.split(NL);
+    if (i < 0 || i >= lines.length) return;
+    lines.splice(i, this.blockEnd(lines, i) - i);
+    const at = Math.min(lines.slice(0, i).join(NL).length + (i ? 1 : 0), lines.join(NL).length);
+    this.commit(lines.join(NL), v, this.caret());
+    this.placeCaret(at);
+  }
+  /** Moves line i's block so it starts at line `to` (counted before the move). */
+  moveBlock(i: number, to: number): void {
+    const v = this.value;
+    const lines = v.split(NL);
+    if (i < 0 || i >= lines.length) return;
+    const end = this.blockEnd(lines, i);
+    if (to >= i && to <= end) return;
+    const block = lines.splice(i, end - i);
+    const at = to > i ? to - block.length : to;
+    lines.splice(at, 0, ...block);
+    this.commit(lines.join(NL), v, this.caret());
+    if (document.activeElement === this) this.placeCaret(lines.slice(0, at).join(NL).length + (at ? 1 : 0) + block[0]!.length);
+  }
+  /** One block up or down past its neighbour (the line on the caret). */
+  private nudgeBlock(dir: -1 | 1): void {
+    const lines = this.value.split(NL);
+    const i = this.lineIndexAtCaret();
+    const d = MdEditor.depth(lines[i]!);
+    if (dir < 0) {
+      // the start of the block above at this depth
+      let j = i - 1;
+      while (j > 0 && lines[j]!.trim() && MdEditor.depth(lines[j]!) > d) j--;
+      if (j >= 0) this.moveBlock(i, j);
+    } else {
+      const end = this.blockEnd(lines, i);
+      if (end < lines.length) this.moveBlock(i, this.blockEnd(lines, end));
+    }
+  }
+  /** A new empty line under line i's block, with the / menu open on it. */
+  addBelow(i: number): void {
+    const v = this.value;
+    const lines = v.split(NL);
+    const end = Math.min(lines.length, this.blockEnd(lines, Math.max(0, i)));
+    lines.splice(end, 0, '/');
+    const at = lines.slice(0, end).join(NL).length + (end ? 1 : 0) + 1;
+    this.commit(lines.join(NL), v, this.caret());
+    this.focus();
+    this.placeCaret(at);
+    this.updateMenu(this.value, at);
+  }
+  /** Line i's words in a colour (null: its own). */
+  colorLine(i: number, name: TextColor | null): void {
+    const v = this.value;
+    const lines = v.split(NL);
+    const text = lines[i];
+    if (text === undefined) return;
+    const b = blockOf(text);
+    const mark = b ? b.indent.length + b.marker.length : 0;
+    let words = text.slice(mark).replace(/^\{\w+\}(.*)\{\/\}$/, '$1');
+    if (name && words) words = `{${name}}${words}{/}`;
+    lines[i] = text.slice(0, mark) + words;
+    this.commit(lines.join(NL), v, this.caret());
+  }
+
   // ---------- the / menu (blocks) and the @ menu (people)
   private updateMenu(text: string, caret: number): void {
     const { start, text: ln } = this.lineAt(text, caret);
@@ -735,7 +1018,8 @@ ${newRow}${v.slice(end)}`);
       const at = this.menuAt;
       this.render(without.slice(0, at) + ins + without.slice(at));
       // a code block: the caret goes inside it; a table: into its first header cell
-      this.placeCaret(b.id === 'code' ? at + 4 : b.id === 'table' ? at + 2 : at + ins.length);
+      // columns: into the first column
+      this.placeCaret(b.id === 'code' ? at + 4 : b.id === 'table' ? at + 2 : b.id.startsWith('cols') ? at + 8 : at + ins.length);
     }
     this.dispatchEvent(new Event('input', { bubbles: true }));
   }

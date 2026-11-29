@@ -14,7 +14,15 @@ export const unZW = (s: string | null) => (s ?? '').replaceAll(ZW, '');
 /** Marks drawn as a dot, box or bar (their text hidden): the caret never types into them. */
 export const isHiddenMark = (t: Text) => !!t.parentElement?.closest('.mk-ind, .mk-h, .mk-li, .mk-task, .mk-q, .mk-img, .mk-callout');
 /** A callout's kind → its icon (Obsidian's `> [!kind]`; an unknown kind reads as a note). */
-export const CALLOUT_ICON: Record<string, IconName> = { note: 'lightbulb', tip: 'sparkles', info: 'info', warning: 'triangle-alert' };
+export const CALLOUT_ICON: Record<string, IconName> = {
+  note: 'lightbulb', tip: 'sparkles', info: 'info', warning: 'triangle-alert', success: 'circle-check', danger: 'flame', question: 'message',
+};
+/** Text colours (`{red}words{/}`): the names a colour mark may carry. */
+export const TEXT_COLORS = ['gray', 'red', 'orange', 'yellow', 'green', 'blue', 'purple', 'pink'] as const;
+export type TextColor = (typeof TEXT_COLORS)[number];
+/** Columns: `::: col` starts one (the first starts a row of them), `:::` ends the row. */
+export const COL_START = /^\s*:::\s*col\s*$/i;
+export const COL_END = /^\s*:::\s*$/;
 const mk = (s: string) => `<span class="mk mk-in">${esc(s)}</span>`;
 const SAFE_URL = /^(https?:\/\/|mailto:)/i;
 
@@ -74,15 +82,21 @@ const attr = (s: string) => esc(s).replace(/"/g, '&quot;');
 /** The logo slot at a link's start (filled after drawing; a chain when the site has none). */
 const fav = (url: string) => `<span class="md-fav" contenteditable="false" data-host="${attr(hostOf(url))}"></span>`;
 
+const COLOR_RE = TEXT_COLORS.join('|');
 /** Inline marks, keeping every character (the marks show only on the line being edited). */
 function inline(src: string): string {
-  const re = /(@\[[^\]]+\]\(user:[\w-]+\))|(`[^`]+`)|(\*\*[^*]+\*\*)|(~~[^~]+~~)|(\*[^*\s][^*]*\*)|(\[[^\]]+\]\([^)\s]+\))|(https?:\/\/[^\s<>]*[^\s<>.,;:!?)\]'"])/g;
+  const re = new RegExp(String.raw`(@\[[^\]]+\]\(user:[\w-]+\))|(\`[^\`]+\`)|(\*\*[^*]+\*\*)|(~~[^~]+~~)|(\*[^*\s][^*]*\*)|(\[[^\]]+\]\([^)\s]+\))|(https?:\/\/[^\s<>]*[^\s<>.,;:!?)\]'"])|(==[^=]+==)|(\{(?:${COLOR_RE})\}.+?\{\/\})`, 'g');
   let out = '';
   let at = 0;
   for (let m = re.exec(src); m; m = re.exec(src)) {
     out += esc(src.slice(at, m.index));
     const t = m[0];
-    if (m[1]) {
+    if (m[8]) out += `<mark class="md-hl">${mk('==')}${inline(t.slice(2, -2))}${mk('==')}</mark>`;
+    else if (m[9]) {
+      // a coloured run: {red}words{/}
+      const [, name, body] = /^\{(\w+)\}(.+)\{\/\}$/.exec(t)!;
+      out += `<span class="md-c" data-c="${name}">${mk(`{${name}}`)}${inline(body!)}${mk('{/}')}</span>`;
+    } else if (m[1]) {
       // a mention: @name as a chip (its uid stays in the text)
       const [, name, uid] = /^@\[([^\]]+)\]\(user:([\w-]+)\)$/.exec(t)!;
       out += `<span class="md-mention${uid === 'all' ? ' all' : ''}" data-uid="${attr(uid!)}">${mk('@[')}${esc(name!)}${mk(`](user:${uid})`)}</span>`;
@@ -156,6 +170,9 @@ function row(src: string, header: boolean): Drawn {
 export function line(src: string, fence: boolean, next?: string): Drawn {
   if (/^\s*```/.test(src)) return { cls: 'md-l fence', html: `<span class="mk">${esc(src)}</span>`, mark: 0, indent: 0 };
   if (fence) return { cls: 'md-l code', html: esc(src) || '<br>', mark: 0, indent: 0 };
+  // a column's top edge, and the end of a row of columns: thin rules (their marks show when edited)
+  if (COL_START.test(src)) return { cls: 'md-l col-start', html: `<span class="mk mk-col">${esc(src)}</span>`, mark: 0, indent: 0 };
+  if (COL_END.test(src)) return { cls: 'md-l col-end', html: `<span class="mk mk-col">${esc(src)}</span>`, mark: 0, indent: 0 };
   if (!src) return { cls: 'md-l', html: '<br>', mark: 0, indent: 0 };
   if (isRow(src)) return row(src, next !== undefined && isSep(next) && !isSep(src));
   const b = blockOf(src);

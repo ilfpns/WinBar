@@ -1,14 +1,18 @@
 import { icon, type IconName } from './icons';
 /**
  * A small Markdown renderer for the memo pads (no library): headings, **bold**, *italic*, ~~strike~~,
- * `code`, fenced code blocks, > quotes, - / 1. lists, - [ ] checkboxes, [links](https://…), bare URLs and ---.
+ * `code`, ==highlight==, {red}coloured{/} text, fenced code blocks, > quotes, callouts, - / 1. lists,
+ * - [ ] checkboxes, [links](https://…), bare URLs and ---.
  * Everything is HTML-escaped first, so a memo can never inject markup. Single line breaks are kept, as in a
  * notepad. Checkboxes carry their source line (`data-line`) so a click can tick the text itself.
  */
 const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
 const SAFE_URL = /^(https?:\/\/|mailto:)/i;
-const CALLOUT_ICON: Record<string, IconName> = { note: 'lightbulb', tip: 'sparkles', info: 'info', warning: 'triangle-alert' };
+const CALLOUT_ICON: Record<string, IconName> = {
+  note: 'lightbulb', tip: 'sparkles', info: 'info', warning: 'triangle-alert', success: 'circle-check', danger: 'flame', question: 'message',
+};
+const COLORS = 'gray|red|orange|yellow|green|blue|purple|pink';
 
 /**
  * A photo placed in the text: a line of its own, `![](img:<id>)`, naming an image in the images store.
@@ -37,11 +41,18 @@ function inline(text: string): string {
     .replace(/\*\*(.+?)\*\*|__(.+?)__/g, (_, a?: string, b?: string) => `<strong>${a ?? b}</strong>`)
     .replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)/g, '$1<em>$2</em>')
     .replace(/(^|[^_\w])_(?!\s)(.+?)_(?!\w)/g, '$1<em>$2</em>')
-    .replace(/~~(.+?)~~/g, '<del>$1</del>');
+    .replace(/~~(.+?)~~/g, '<del>$1</del>')
+    .replace(/==([^=]+?)==/g, '<mark class="md-hl">$1</mark>')
+    .replace(new RegExp(`\\{(${COLORS})\\}(.+?)\\{\\/\\}`, 'g'), '<span class="md-c" data-c="$1">$2</span>');
   return s.replace(/\u0000(\d+)\u0000/g, (_, i: string) => kept[Number(i)]!);
 }
 
-export function renderMarkdown(src: string, imageUrl?: (id: string) => string | null): string {
+const COL_START = /^\s*:::\s*col\s*$/i;
+const COL_END = /^\s*:::\s*$/;
+
+/** `base`: where these lines start in the whole text (a column's lines are drawn on their own; its checkboxes still
+ *  name their line in the whole text). */
+export function renderMarkdown(src: string, imageUrl?: (id: string) => string | null, base = 0): string {
   const lines = src.replace(/\r\n?/g, '\n').split('\n');
   const out: string[] = [];
   let para: string[] = [];
@@ -99,6 +110,18 @@ export function renderMarkdown(src: string, imageUrl?: (id: string) => string | 
   const isSep = (l: string) => /^\s*\|(\s*:?-{3,}:?\s*\|)+\s*$/.test(l);
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]!;
+    // a row of columns: each `::: col` starts one, `:::` ends the row; each column is drawn as a page of its own
+    if (COL_START.test(line)) {
+      flush();
+      const cols: { at: number; body: string[] }[] = [];
+      while (i < lines.length && !COL_END.test(lines[i]!)) {
+        if (COL_START.test(lines[i]!)) cols.push({ at: i + 1, body: [] });
+        else cols.at(-1)!.body.push(lines[i]!);
+        i++;
+      }
+      out.push(`<div class="md-cols" style="--n:${Math.min(4, cols.length)}">${cols.map((c) => `<div class="md-col">${renderMarkdown(c.body.join('\n'), imageUrl, base + c.at)}</div>`).join('')}</div>`);
+      continue;
+    }
     // a table: a header row, a | --- | separator, then rows
     if (isRow(line) && i + 1 < lines.length && isSep(lines[i + 1]!)) {
       flush();
@@ -171,7 +194,7 @@ export function renderMarkdown(src: string, imageUrl?: (id: string) => string | 
       const task = li[4]!.match(/^\[([ xX])\]\s+(.*)$/);
       // left open: a deeper item may nest inside it
       items.push({ tag, level, li: task
-        ? `<li class="md-task${task[1] !== ' ' ? ' done' : ''}"><input type="checkbox" data-line="${i}"${task[1] !== ' ' ? ' checked' : ''}><span>${inline(task[2]!)}</span>`
+        ? `<li class="md-task${task[1] !== ' ' ? ' done' : ''}"><input type="checkbox" data-line="${base + i}"${task[1] !== ' ' ? ' checked' : ''}><span>${inline(task[2]!)}</span>`
         : `<li>${inline(li[4]!)}` });
       continue;
     }

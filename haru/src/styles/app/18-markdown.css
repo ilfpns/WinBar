@@ -42,3 +42,7 @@
 .md-view pre code { padding: 0; background: none; }
 .md-view blockquote { margin: 0 0 .7em; padding: 2px 0 2px 12px; border-left: 2px solid var(--accent); color: var(--text-muted); }
 .md-view hr { margin: 1em 0; border: 0; border-top: 1px solid var(--line-strong); }
+/* columns in the read view: side by side, one under another on a narrow screen */
+.md-view .md-cols { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 28px; margin: 0 0 .7em; }
+.md-view .md-col > :last-child { margin-bottom: 0; }
+@media (max-width: 640px) { .md-view .md-cols { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
