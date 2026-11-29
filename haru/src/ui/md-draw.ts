@@ -166,6 +166,15 @@ function row(src: string, header: boolean): Drawn {
   return { cls: `md-l tr${header ? ' th' : ''}`, html, mark: 0, indent: 0 };
 }
 
+/**
+ * A line that goes on inside the list item above it (Shift+Enter): its leading spaces hidden, its words lined up
+ * with the item's. `kind` is the item's (li, ol or task), `indent` its level.
+ */
+export function contLine(src: string, kind: string, indent: number): Drawn {
+  const lead = /^\s*/.exec(src)![0];
+  return { cls: `md-l cont cont-${kind}`, html: `<span class="mk mk-ind">${esc(lead)}</span>${inline(src.slice(lead.length)) || ''}`, mark: lead.length, indent };
+}
+
 /** One line drawn; `fence` says whether it sits inside a ``` block, `next` is the line after it. */
 export function line(src: string, fence: boolean, next?: string): Drawn {
   if (/^\s*```/.test(src)) return { cls: 'md-l fence', html: `<span class="mk">${esc(src)}</span>`, mark: 0, indent: 0 };

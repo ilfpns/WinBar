@@ -1,6 +1,6 @@
 import { icon } from './icons';
 import { IMG_LINE, imageLine } from './markdown';
-import { CALLOUT_ICON, COL_END, COL_START, NL, type TextColor, ZW, blockOf, isHiddenMark, isRow, isSep, line, pipesOf, unZW } from './md-draw';
+import { CALLOUT_ICON, COL_END, COL_START, NL, type TextColor, ZW, blockOf, contLine, isHiddenMark, isRow, isSep, line, pipesOf, unZW } from './md-draw';
 import { BLOCKS, type EditorCommand, MARKER, type MenuItem, SlashMenu } from './md-menu';
 import { BlockGutter, FormatBar, type Format, type TurnInto } from './md-blocks';
 
@@ -177,6 +177,15 @@ export class MdEditor extends HTMLElement {
       const d = line(l, fence, lines[i + 1]);
       if (/^\s*```/.test(l)) fence = !fence;
       return { ...d, src: l };
+    });
+    // a plain line indented past the list item above it goes on inside that item (Shift+Enter made it)
+    let item: { kind: string; indent: number; lead: number } | null = null;
+    want.forEach((w, i) => {
+      const kind = w.cls.split(' ')[1] ?? '';
+      const lead = /^\s*/.exec(w.src)![0].length;
+      if (kind === 'li' || kind === 'ol' || kind === 'task') item = { kind, indent: w.indent, lead };
+      else if (item && w.cls === 'md-l' && w.src.trim() && lead > item.lead) want[i] = { ...contLine(w.src, item.kind, item.indent), src: w.src };
+      else if (!want[i]!.cls.includes('cont')) item = null;
     });
     // a run of callout lines of one kind is one box: mark which lines carry on from the one above or below
     const kindOf = (src?: string) => (src === undefined ? null : /^\s*> ?\[!(\w+)\]/.exec(src)?.[1]?.toLowerCase() ?? null);
@@ -372,6 +381,14 @@ export class MdEditor extends HTMLElement {
       // the caret at the end of a line's leading indent: out a level
       const lead = /^[ \t]*/.exec(text)![0];
       if (!lead || c !== start + lead.length) return false;
+      // …but a line carried on inside a list item (Shift+Enter) joins the line above again
+      if (start > 0 && this.lineEl()?.classList.contains('cont')) {
+        this.remember(v, c);
+        this.render(v.slice(0, start - 1) + v.slice(start + lead.length));
+        this.placeCaret(start - 1);
+        this.dispatchEvent(new Event('input', { bubbles: true }));
+        return true;
+      }
       const cut = lead.endsWith('\t') ? 1 : Math.min(2, lead.length);
       next = text.slice(0, lead.length - cut) + text.slice(lead.length);
       caret = c - cut;
@@ -408,11 +425,33 @@ export class MdEditor extends HTMLElement {
       return;
     }
     if (!this.pending) this.pending = { text: this.value, caret: this.caret() };
-    // a soft break (Shift+Enter) is a new line too: lines are the only breaks
+    // a soft break (Shift+Enter): a new line inside the same block — in a list item it goes on under the item's
+    // words, in a quote or callout the box carries on; elsewhere a plain new line
     if (e.inputType === 'insertLineBreak' && !e.defaultPrevented) {
       e.preventDefault();
-      this.insert('\n');
+      this.insert(`\n${this.softBreak()}`);
     }
+  }
+  /** What a soft break starts its new line with: spaces under a list item's words, a quote's or callout's mark. */
+  private softBreak(): string {
+    const v = this.value;
+    const { text } = this.lineAt(v, this.caret());
+    if (this.lineEl()?.classList.contains('cont')) return /^\s*/.exec(text)![0];
+    const b = blockOf(text);
+    if (!b) return '';
+    if (b.kind === 'li' || b.kind === 'ol' || b.kind === 'task') return ' '.repeat(b.indent.length + b.marker.length);
+    if (b.kind === 'quote' || b.kind === 'callout') return b.indent + b.marker;
+    return '';
+  }
+  /** The list item a carried-on line (Shift+Enter) belongs to: the nearest item above it, less indented. */
+  private ownerOf(lines: string[], i: number): { indent: string; marker: string } | null {
+    const lead = /^\s*/.exec(lines[i]!)![0].length;
+    for (let j = i - 1; j >= 0; j--) {
+      const b = blockOf(lines[j]!);
+      if (b && (b.kind === 'li' || b.kind === 'ol' || b.kind === 'task') && b.indent.length < lead) return b;
+      if (!lines[j]!.trim()) return null;
+    }
+    return null;
   }
   private onInput(): void {
     // the placeholder follows what is there at once (mid-syllable too, while the redraw waits)
@@ -577,6 +616,17 @@ ${newRow}${v.slice(end)}`);
       const c = this.selectionStart;
       if (c !== this.selectionEnd) return;
       const { start, text } = this.lineAt(v, c);
+      // on a line carried on inside an item: the next item
+      if (this.lineEl()?.classList.contains('cont')) {
+        const lines = v.split(NL);
+        const owner = this.ownerOf(lines, v.slice(0, c).split(NL).length - 1);
+        if (owner) {
+          e.preventDefault();
+          const num = /^(\d+)\. $/.exec(owner.marker);
+          this.insert(`\n${owner.indent}${num ? `${Number(num[1]) + 1}. ` : owner.marker.replace(/\[[xX]\]/, '[ ]')}`);
+          return;
+        }
+      }
       const m = /^(\s*)([-*] \[[ xX]\] |[-*+] |(\d+)\. |> ?\[!\w+\] ?|> |\| (?!.*\|\s*$))/.exec(text);
       if (!m) return;
       e.preventDefault();

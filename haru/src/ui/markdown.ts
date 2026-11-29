@@ -198,6 +198,13 @@ export function renderMarkdown(src: string, imageUrl?: (id: string) => string | 
         : `<li>${inline(li[4]!)}` });
       continue;
     }
+    // an indented line under a list item (no mark of its own) goes on inside that item
+    if (items.length && /^\s+\S/.test(line)) {
+      const last = items.at(-1)!;
+      const more = `<br>${inline(line.trim())}`;
+      last.li = last.li.endsWith('</span>') ? `${last.li.slice(0, -7)}${more}</span>` : last.li + more;
+      continue;
+    }
     flushList();
     flushQuote();
     para.push(line);

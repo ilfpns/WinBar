@@ -17,6 +17,15 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.15',
+    date: '2026-11-29',
+    items: [
+      'Shift+Enter: 목록·번호·할 일 안에서 같은 항목의 다음 줄로 이어 써요 (글자 줄이 항목 글자에 맞춰져요)',
+      '이어 쓴 줄에서 Enter는 다음 항목, 줄 앞에서 Backspace는 윗줄과 다시 합쳐요',
+      '인용·콜아웃에서 Shift+Enter는 같은 상자 안에서 줄을 바꿔요. 읽기 화면도 같은 항목 안에 보여요',
+    ],
+  },
+  {
     version: '2.14',
     date: '2026-11-29',
     items: [
