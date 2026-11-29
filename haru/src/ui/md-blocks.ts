@@ -120,13 +120,21 @@ export class BlockGutter {
     return el;
   }
 
+  /** The lines of the block `line` starts (it and the lines carried on from it or indented under it). */
+  private blockLines(line: HTMLElement): HTMLElement[] {
+    const [s, e] = this.ed.blockRange(this.ed.indexOfLine(line));
+    return ([...this.ed.children] as HTMLElement[]).slice(s, e);
+  }
   private track(e: PointerEvent): void {
     if (e.pointerType === 'touch' || this.menu) return;
-    const t = (e.target as Element).closest?.('md-editor > .md-l');
-    if (!t || t === this.line) return;
-    this.line?.classList.remove('md-hover');
-    this.line = t as HTMLElement;
-    this.line.classList.add('md-hover');
+    const t = (e.target as Element).closest?.('md-editor > .md-l') as HTMLElement | null;
+    if (!t) return;
+    // a line carried on from the one above (Shift+Enter) is part of that one's block: the handles go by its first line
+    const first = this.ed.children[this.ed.blockRange(this.ed.indexOfLine(t))[0]] as HTMLElement | undefined ?? t;
+    if (first === this.line) return;
+    this.ed.querySelectorAll('.md-hover').forEach((l) => l.classList.remove('md-hover'));
+    this.line = first;
+    this.blockLines(first).forEach((l) => l.classList.add('md-hover'));
     this.place();
   }
   private place(): void {
@@ -150,7 +158,7 @@ export class BlockGutter {
   hide(): void {
     if (this.menu) return;
     this.el?.classList.remove('on');
-    this.line?.classList.remove('md-hover');
+    this.ed.querySelectorAll('.md-hover').forEach((l) => l.classList.remove('md-hover'));
     this.line = null;
   }
 
@@ -168,7 +176,7 @@ export class BlockGutter {
       if (!dragging && Math.hypot(ev.clientX - x0, ev.clientY - y0) < 5) return;
       if (!dragging) {
         dragging = true;
-        this.line?.classList.add('md-dragging');
+        if (this.line) this.blockLines(this.line).forEach((l) => l.classList.add('md-dragging'));
         this.drop ??= Object.assign(document.createElement('div'), { className: 'md-drop' });
         document.body.append(this.drop);
       }
@@ -186,7 +194,11 @@ export class BlockGutter {
       let y = all.at(-1)?.getBoundingClientRect().bottom ?? 0;
       let x = this.ed.getBoundingClientRect().left;
       let w = this.ed.clientWidth;
+      // only between blocks: never between a line and the lines carried on from it
+      const starts = new Set<number>();
+      for (let k = 0; k < all.length; k = Math.max(k + 1, this.ed.blockRange(k)[1])) starts.add(k);
       for (let k = 0; k < all.length; k++) {
+        if (!starts.has(k)) continue;
         const r = all[k]!.getBoundingClientRect();
         if (ev.clientY < r.top + r.height / 2 && (ev.clientX >= r.left - 60 && ev.clientX <= r.right + 60)) {
           best = k;

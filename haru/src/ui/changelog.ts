@@ -17,6 +17,15 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.17',
+    date: '2026-11-29',
+    items: [
+      'Shift+Enter로 이어 쓴 줄은 첫 줄과 한 블록이에요: 끌기·⌘⇧↑↓ 이동·⌘D 복제·삭제 때 같이 움직여요',
+      '이어 쓴 줄에 마우스를 올려도 손잡이는 첫 줄 옆에 나오고, 문단 전체가 강조돼요',
+      '블록을 끌 때 다른 문단의 이어 쓴 줄 사이에는 놓이지 않아요',
+    ],
+  },
+  {
     version: '2.16',
     date: '2026-11-29',
     items: [

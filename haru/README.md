@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.17** (2026-11-29) — Shift+Enter로 이어진 줄(일반 글·목록 항목)을 첫 줄과 한 블록으로(`blockStart`·`blockRange`): 끌기·이동·복제·삭제, 손잡이·강조도 문단 단위, 놓을 자리는 블록 사이만
 - **v2.16** (2026-11-29) — 블록 끌기 표시선이 남던 버그(창 전체에서 끝 처리), 밖에서 놓으면 취소, Shift+Enter 줄 간격 촘촘히(일반 글은 Markdown 줄바꿈: 끝 공백 두 칸), 읽기 화면도 Enter 줄은 조금 띄움
 - **v2.15** (2026-11-29) — Shift+Enter가 목록·할 일·번호 항목 안 줄바꿈(들여쓴 이어지는 줄, `contLine`), 이어진 줄에서 Enter는 다음 항목·Backspace는 합치기, 읽기 화면도 같은 항목
 - **v2.14** (2026-11-29) — 글머리 점 높이를 글자 가운데로(표시 글자 크기가 0이라 middle이 기준선에 붙던 문제)

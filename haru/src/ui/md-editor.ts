@@ -913,22 +913,43 @@ ${newRow}${v.slice(end)}`);
     this.commit(out, v, s, [first[0] + open.length, last[1] + (parts.length - 1) * (open.length + close.length) + open.length]);
   }
 
-  // ---------- blocks: a line and the lines under it that are indented deeper (its children)
+  // ---------- blocks: a line, the lines carried on from it (Shift+Enter) and the lines under it that are indented
+  // deeper (its children)
   /** The line index of `el` (a line of this editor), or -1. */
   indexOfLine(el: Element): number {
     return [...this.childNodes].indexOf(el as ChildNode);
   }
   private static depth = (l: string) => /^[ \t]*/.exec(l)![0].replace(/\t/g, '  ').length;
+  /** Line j goes on from the plain line above it (that one ends in two spaces: Shift+Enter). */
+  private static soft = (lines: string[], j: number) =>
+    j > 0 && /\S {2}$/.test(lines[j - 1]!) && !blockOf(lines[j - 1]!) && !!lines[j]!.trim() && !blockOf(lines[j]!);
+  /** Line j is carried on inside the list item above it (Shift+Enter there). */
+  private carried(lines: string[], j: number): boolean {
+    return !blockOf(lines[j]!) && /^\s+\S/.test(lines[j]!) && !!this.ownerOf(lines, j);
+  }
   /** Lines i…end-1 are line i's block. */
   private blockEnd(lines: string[], i: number): number {
     const d = MdEditor.depth(lines[i]!);
     let j = i + 1;
     if (!lines[i]!.trim()) return j;
-    while (j < lines.length && lines[j]!.trim() && MdEditor.depth(lines[j]!) > d) j++;
+    while (j < lines.length && ((lines[j]!.trim() && MdEditor.depth(lines[j]!) > d) || MdEditor.soft(lines, j))) j++;
     return j;
   }
+  /** The first line of the block line i is in (a carried-on line belongs to the line it goes on from). */
+  private blockStart(lines: string[], i: number): number {
+    while (i > 0 && (MdEditor.soft(lines, i) || this.carried(lines, i))) i--;
+    return i;
+  }
+  /** Lines [start, end) of the block line i is in. */
+  blockRange(i: number): [number, number] {
+    const lines = this.value.split(NL);
+    const s = this.blockStart(lines, Math.max(0, Math.min(i, lines.length - 1)));
+    return [s, this.blockEnd(lines, s)];
+  }
+  /** The block the caret is in: its first line. */
   private lineIndexAtCaret(): number {
-    return this.value.slice(0, this.range()[0]).split(NL).length - 1;
+    const i = this.value.slice(0, this.range()[0]).split(NL).length - 1;
+    return this.blockStart(this.value.split(NL), i);
   }
   /** Turns line `i` into another kind of block (its words kept). */
   turnInto(i: number, kind: TurnInto): void {
@@ -978,16 +999,17 @@ ${newRow}${v.slice(end)}`);
     this.commit(lines.join(NL), v, this.caret());
     if (document.activeElement === this) this.placeCaret(lines.slice(0, at).join(NL).length + (at ? 1 : 0) + block[0]!.length);
   }
-  /** One block up or down past its neighbour (the line on the caret). */
+  /** One block up or down past its neighbour (the block the caret is in). */
   private nudgeBlock(dir: -1 | 1): void {
     const lines = this.value.split(NL);
     const i = this.lineIndexAtCaret();
     const d = MdEditor.depth(lines[i]!);
     if (dir < 0) {
+      if (i === 0) return;
       // the start of the block above at this depth
-      let j = i - 1;
-      while (j > 0 && lines[j]!.trim() && MdEditor.depth(lines[j]!) > d) j--;
-      if (j >= 0) this.moveBlock(i, j);
+      let j = this.blockStart(lines, i - 1);
+      while (j > 0 && lines[j]!.trim() && MdEditor.depth(lines[j]!) > d) j = this.blockStart(lines, j - 1);
+      this.moveBlock(i, j);
     } else {
       const end = this.blockEnd(lines, i);
       if (end < lines.length) this.moveBlock(i, this.blockEnd(lines, end));
