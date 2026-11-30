@@ -329,13 +329,14 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     }
     painted = true;
     // nothing breathing, touched or playing, and everything settled: the picture is final until something wakes it
-    if (!breathing && breathAmt <= 0.005 && !pointer && !effects.length && now - poked > 700) {
+    // (a pointer resting on the dial counts as settled: each move of it wakes the loop again through attract)
+    if (!breathing && breathAmt <= 0.005 && !effects.length && now - poked > 700) {
       running = false;
       return;
     }
     // nothing being touched or played, and the last change has settled: the slow breathing is drawn 8 times
     // a second, from a timer — the page sleeps between frames instead of waking for every screen refresh
-    if (!pointer && !effects.length && now - poked > 700) idleTimer = window.setTimeout(() => requestAnimationFrame(frame), IDLE_MS);
+    if (!effects.length && now - poked > 700) idleTimer = window.setTimeout(() => requestAnimationFrame(frame), IDLE_MS);
     else requestAnimationFrame(frame);
   }
   onMotion(wake);

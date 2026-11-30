@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.23** (2026-11-30) — 다이얼 위에 멈춘 커서가 점 무늬를 60fps로 계속 돌리던 것 수정(실제 Chrome 측정에서 발견), 서비스 워커가 페이지를 HTTP 캐시(GitHub Pages max-age 600) 대신 `no-cache`로 받음
 - **v2.22** (2026-11-30) — 실제 로그인 상태(사용자 Chrome) 측정 반영: 검색 창을 popover로 재사용(모달의 문서 전체 inert 재계산 제거), Archive 목록·본문은 처음 볼 때(구독·알림은 그대로), 점 숨쉬기 8fps·10초 뒤 정지
 - **v2.21** (2026-11-30) — 시작 JS 497→205kB(Journal·Calendar·설정·검색·계정·투어 등 지연 import, 동기화·백업은 `journal-store`만), 첫 화면 뒤 준비를 작은 작업으로 나눔, 시작 중 강제 레이아웃 제거(orb 색·크기, drawers, today-views, splitter는 보이는 페이지만), Firebase 로그인 저장을 localStorage 우선(IndexedDB 0.8초 폴링 제거, 기존 로그인 자동 이전)
 - **v2.20** (2026-11-30) — 성능: 유휴 CPU 1.67→0.09%(점 무늬 12fps·20초 뒤 정지, 같은 값이면 안 깨움, 무한 애니메이션 제한), Today 외 초기화는 첫 화면 뒤(`requestIdleCallback`), News·Words·Library·Dot board 지연 로딩(JS·CSS 분리), 변경 기록은 열 때 생성, 편집기는 바뀐 구간만 다시 그림 + 줄 그리기 캐시

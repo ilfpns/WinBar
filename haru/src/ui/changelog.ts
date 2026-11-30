@@ -17,6 +17,14 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.23',
+    date: '2026-11-30',
+    items: [
+      '마우스를 다이얼 위에 올려 둔 채 가만히 있으면 점이 계속 초당 60번 다시 그려지던 것을 고쳤어요(멈춰 있으면 쉬고, 움직이면 바로 반응)',
+      '배포 직후 새로고침해도 최대 10분 동안 이전 버전이 열리던 문제를 고쳤어요(페이지는 브라우저 캐시를 거치지 않고 서버에 확인해요)',
+    ],
+  },
+  {
     version: '2.22',
     date: '2026-11-30',
     items: [

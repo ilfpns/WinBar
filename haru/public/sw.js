@@ -15,7 +15,9 @@ const DATA = 'haru-data';
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
-    caches.open(CACHE).then((c) => Promise.all(['./', ...ASSETS].map((url) => c.add(url).catch(() => {})))),
+    // the page past the browser's own HTTP cache (GitHub Pages lets it keep the page 10 minutes): a new worker must
+    // not keep the page of the build before it
+    caches.open(CACHE).then((c) => Promise.all([new Request('./', { cache: 'no-cache' }), ...ASSETS].map((url) => c.add(url).catch(() => {})))),
   );
 });
 
@@ -58,7 +60,9 @@ self.addEventListener('fetch', (e) => {
     e.respondWith((async () => {
       const kept = await caches.match('./');
       try {
-        const res = await fresh(req, kept ? 4000 : 30000);
+        // asked of the server each time (a 304 when unchanged), not the browser's HTTP cache, which may hand back
+        // the page of the last deploy for up to 10 minutes
+        const res = await fresh(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }), kept ? 4000 : 30000);
         if (res.ok) {
           const copy = res.clone();
           caches.open(CACHE).then((c) => c.put('./', copy));
