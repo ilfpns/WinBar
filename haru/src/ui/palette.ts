@@ -319,4 +319,8 @@ export function mountPalette(): void {
     openPalette();
   });
   document.getElementById('rail-search')?.addEventListener('click', openPalette);
+  // the box itself is made ahead, when the browser has a moment, so the first ⌘K opens as quickly as the rest
+  const ahead = () => void (box ??= build());
+  if ('requestIdleCallback' in window) requestIdleCallback(ahead, { timeout: 3000 });
+  else setTimeout(ahead, 1000);
 }

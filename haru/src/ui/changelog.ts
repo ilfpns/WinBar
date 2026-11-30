@@ -17,6 +17,13 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.25',
+    date: '2026-11-30',
+    items: [
+      '⌘K 검색 창을 한가할 때 미리 만들어 둬서, 처음 열 때도 바로 떠요',
+    ],
+  },
+  {
     version: '2.24',
     date: '2026-11-30',
     items: [
