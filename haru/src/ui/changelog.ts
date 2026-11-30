@@ -17,6 +17,15 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.22',
+    date: '2026-11-30',
+    items: [
+      '⌘K 검색 창이 더 빨리 열려요: 한 번 만들어 두고 다시 써요(실제 Chrome에서 열 때마다 ~35ms 걸리던 화면 전체 다시 계산이 없어졌어요)',
+      'Archive는 처음 열 때 목록과 본문을 그려요(로그인하면 공유 페이지 수천 개 요소를 미리 만들던 것). 멘션 알림 점은 그대로 바로 떠요',
+      '다이얼 가운데 점은 손을 뗀 지 10초 뒤에 쉬고, 그 사이에도 초당 8번만 그려요',
+    ],
+  },
+  {
     version: '2.21',
     date: '2026-11-30',
     items: [

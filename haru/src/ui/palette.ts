@@ -140,13 +140,29 @@ function score(it: Item, q: string): number {
 const GROUP_ORDER = ['Commands', 'Go to', 'Today', 'Planned', 'Journal', 'Memos', 'Past days'];
 const PER_GROUP = 6;
 
-let dlg: HTMLDialogElement | null = null;
+/**
+ * The box is made once and kept (hidden) between uses, and shown as a popover, not a modal dialog: a modal makes the
+ * whole rest of the page inert, which has the browser restyle every element of it on opening and again on closing
+ * (≈ 30 ms each time on a full Today). A popover sits on top just the same, closes on Esc or a press outside it,
+ * and leaves the page alone.
+ */
+let box: { el: HTMLElement; open: () => void } | null = null;
+/** Browsers without popovers (Safari before 17): shown and hidden by hand, Esc and outside presses handled here. */
+const native = typeof HTMLElement.prototype.showPopover === 'function';
+const isOpen = () => !!box && (native ? box.el.matches(':popover-open') : !box.el.hidden);
 
 export function openPalette(): void {
-  if (dlg?.open) return void dlg.querySelector('input')?.select();
-  dlg?.remove();
-  const d = (dlg = document.createElement('dialog'));
+  box ??= build();
+  if (isOpen()) return void box.el.querySelector('input')?.select();
+  box.open();
+}
+
+function build(): { el: HTMLElement; open: () => void } {
+  const d = document.createElement('div');
   d.className = 'modal palette';
+  if (native) d.popover = 'auto';
+  else d.hidden = true;
+  d.setAttribute('role', 'dialog');
   d.setAttribute('aria-label', 'Search');
   d.innerHTML = `
     <div class="modal-card palette-card">
@@ -159,9 +175,9 @@ export function openPalette(): void {
   d.querySelector('.palette-ic')!.append(icon('search'));
   input.placeholder = ko() ? '할 일, 일기, 메모, 명령 검색' : innerWidth < 500 ? 'Search everything' : 'Search tasks, pages, memos, commands';
 
-  const cmds = commands();
+  let cmds: Item[] = [];
   let past: Item[] = [];
-  let pool = content(past);
+  let pool: Item[] = [];
   let shown: Item[] = [];
   let at = 0;
 
@@ -242,12 +258,12 @@ export function openPalette(): void {
     it.run();
   }
   function close(): void {
-    d.classList.add('closing');
-    setTimeout(() => {
-      d.close();
-      d.remove();
-      if (dlg === d) dlg = null;
-    }, 150);
+    if (native) d.hidePopover();
+    else d.hidden = true;
+  }
+  if (!native) {
+    addEventListener('keydown', (e) => isOpen() && e.key === 'Escape' && close(), true);
+    addEventListener('pointerdown', (e) => isOpen() && !d.contains(e.target as Node) && close(), true);
   }
 
   input.addEventListener('input', () => {
@@ -272,23 +288,26 @@ export function openPalette(): void {
     const li = (e.target as Element).closest<HTMLElement>('.palette-item');
     if (li) go(Number(li.dataset.i));
   });
-  d.addEventListener('cancel', (e) => {
-    e.preventDefault();
-    close();
-  });
-  d.addEventListener('click', (e) => {
-    if (e.target === d) close();
-  });
+  // (a press outside the card, or Esc, closes it: the popover's own light dismiss)
   document.body.append(d);
-  d.showModal();
-  paint();
-  input.focus();
-  // past days come from storage: added when they're in (a search already typed is run again)
-  void pastItems().then((p) => {
-    past = p;
+
+  /** Shows it with what there is now (commands, today, pages, memos); past days are added when they are read. */
+  const open = () => {
+    cmds = commands();
     pool = content(past);
-    if (d.open) paint();
-  });
+    input.value = '';
+    at = 0;
+    if (native) d.showPopover();
+    else d.hidden = false;
+    paint();
+    input.focus();
+    void pastItems().then((p) => {
+      past = p;
+      pool = content(past);
+      if (isOpen()) paint();
+    });
+  };
+  return { el: d, open };
 }
 
 export function mountPalette(): void {
@@ -297,7 +316,6 @@ export function mountPalette(): void {
     // in a page's text ⌘K is the link key
     if ((e.target as Element | null)?.closest?.('md-editor')) return;
     e.preventDefault();
-    if (dlg?.open) return void dlg.querySelector<HTMLInputElement>('input')?.select();
     openPalette();
   });
   document.getElementById('rail-search')?.addEventListener('click', openPalette);

@@ -18,10 +18,10 @@ export const ORB_SPAN = 280; // the canvas covers this many dial units, centred 
 const BREATH_MS = 3600;
 const FX_MS = 1150;
 const SPREAD_MS = 700;
-/** Between two frames of the idle breathing (≈ 12 fps: a slow 3.6 s breath needs no more). */
-const IDLE_MS = 80;
+/** Between two frames of the idle breathing (8 fps: a slow 3.6 s swell of a few pixels needs no more). */
+const IDLE_MS = 125;
 /** No pointer or key for this long: the breathing eases to a stop and the canvas is left alone. */
-const REST_MS = 20_000;
+const REST_MS = 10_000;
 
 type RGB = [number, number, number];
 
@@ -333,7 +333,7 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
       running = false;
       return;
     }
-    // nothing being touched or played, and the last change has settled: the slow breathing is drawn about 12 times
+    // nothing being touched or played, and the last change has settled: the slow breathing is drawn 8 times
     // a second, from a timer — the page sleeps between frames instead of waking for every screen refresh
     if (!pointer && !effects.length && now - poked > 700) idleTimer = window.setTimeout(() => requestAnimationFrame(frame), IDLE_MS);
     else requestAnimationFrame(frame);

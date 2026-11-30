@@ -158,9 +158,18 @@ export function mountArchive(body: HTMLElement, sum: HTMLElement): void {
     }
   }
   const archiveShown = () => location.hash.startsWith('#/archive');
+  // the list and the open page are drawn once Archive has been looked at (everyone's shared pages are a thousand
+  // elements and more: not built for a page that may never be opened). The dots and the mention count need no
+  // drawing and keep up all along.
+  let looked = archiveShown();
   addEventListener('hashchange', () => {
     // turning to Archive reads the page it opens on
     if (!archiveShown()) return;
+    if (!looked) {
+      looked = true;
+      renderList();
+      renderReader();
+    }
     if (openKey === PIN) {
       markUpdatesSeen(session(), notice);
       paintDots();
@@ -187,6 +196,7 @@ export function mountArchive(body: HTMLElement, sum: HTMLElement): void {
   }
 
   function renderList(): void {
+    if (!looked) return;
     sum.textContent = pages.length ? `${pages.length} shared` : '';
     const s0 = session();
     const pin = s0 ? [updatesItem(openKey === PIN, updatesUnread(s0, notice), openUpdates), guideItem(openKey === GUIDE, openGuide)] : [];
@@ -233,6 +243,7 @@ export function mountArchive(body: HTMLElement, sum: HTMLElement): void {
   }
 
   function renderReader(): void {
+    if (!looked) return;
     const s = session();
     if (s && openKey === GUIDE) {
       reader.replaceChildren(...guidePage(() => openKey === GUIDE && renderReader()));

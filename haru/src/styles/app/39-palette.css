@@ -1,5 +1,11 @@
 /* ---------- search everything, ⌘K (ui/palette.ts) */
-.modal.palette { width: min(600px, calc(100vw - 24px)); margin-top: min(14vh, 120px); }
+.modal.palette {
+  /* a popover (not a modal dialog): placed by hand at the top middle, the window dimmed behind it */
+  position: fixed; inset: min(14vh, 120px) auto auto 50%; transform: translateX(-50%); margin: 0; padding: 0; border: 0;
+  width: min(600px, calc(100vw - 24px)); background: none; color: var(--text); overflow: visible; z-index: 200;
+}
+.modal.palette[hidden] { display: none; }
+.modal.palette::backdrop { background: rgb(var(--shade) / .5); animation: fade-in .18s var(--ease-out) both; }
 .palette-card { gap: 0; padding: 0; overflow: hidden; }
 .palette-q { display: flex; align-items: center; gap: 10px; padding: 0 16px; height: 56px; border-bottom: 1px solid var(--glass-edge); }
 .palette-ic { display: grid; color: var(--text-muted); }
@@ -31,7 +37,7 @@
 .palette-foot { display: flex; gap: 16px; margin: 0; padding: 10px 16px; border-top: 1px solid var(--glass-edge); text-transform: none; letter-spacing: 0; }
 .palette-foot span { display: inline-flex; align-items: center; gap: 4px; }
 @media (max-width: 640px) {
-  .modal.palette { margin-top: 12px; }
+  .modal.palette { top: 12px; }
   .palette-foot { display: none; }
   .palette-sub { display: none; }
 }
