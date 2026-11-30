@@ -45,6 +45,12 @@ img, svg, a { -webkit-user-drag: none; }
   position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 14px;
   padding: 28px 56px 24px; max-width: 1240px; margin: 0 auto;
 }
+/* (sizes the phone and big-screen sheets change: here, ahead of them, not in the sheet that comes with News later) */
+#globe { width: min(100%, calc(100svh - 330px), 760px); aspect-ratio: 1; cursor: grab; touch-action: none; }
+@media (max-width: 640px) {
+  .news-view { padding: max(16px, env(safe-area-inset-top)) 32px 16px; }
+  #globe { width: min(100%, calc(100svh - 360px)); }
+}
 @media (min-width: 1001px) {
   body.left-open { --shift-l: calc(var(--panel-left-w) + 2 * var(--panel-inset)); }
   body.right-open { --shift-r: calc(var(--panel-right-w) + 2 * var(--panel-inset)); }

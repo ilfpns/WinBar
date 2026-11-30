@@ -39,8 +39,16 @@ export interface AccountRefs {
   section: HTMLElement;
 }
 
+/** The connecting screen index.html put up before the app was built: from here on the real one (or gone, with sign-in off). */
+const dropStandIn = () => {
+  document.querySelector('.connect.pre')?.classList.remove('pre');
+  document.documentElement.classList.remove('pre-gate');
+};
+
 export function mountAccount(refs: AccountRefs): void {
   if (!cloudConfigured) {
+    document.querySelector('.connect.pre')?.remove();
+    dropStandIn();
     // sign-in is switched off (development): say so where the account would be
     const note = document.createElement('p');
     note.className = 'set-note';
@@ -67,13 +75,18 @@ export function mountAccount(refs: AccountRefs): void {
   const otherBtn = gate.querySelector<HTMLButtonElement>('.gate-out')!;
   const retryBtn = gate.querySelector<HTMLButtonElement>('.gate-retry')!;
   // reconnecting a known session (a reload): its own quiet screen, not the sign-in card
-  const connect = document.createElement('div');
-  connect.className = 'connect';
+  // (the one index.html put up before the app was built, already on screen, carries on as it)
+  const standIn = document.querySelector<HTMLElement>('.connect.pre');
+  const connect = standIn ?? document.createElement('div');
+  if (!standIn) {
+    connect.className = 'connect';
+    connect.innerHTML = '<span class="connect-mark"></span><p class="connect-msg"></p>';
+    connect.querySelector('.connect-mark')!.append(icon('circle-dot'));
+    document.body.append(connect);
+  }
   connect.setAttribute('role', 'status');
-  connect.innerHTML = '<span class="connect-mark"></span><p class="connect-msg"></p>';
-  connect.querySelector('.connect-mark')!.append(icon('circle-dot'));
+  connect.removeAttribute('aria-hidden');
   connect.hidden = true;
-  document.body.append(connect);
   const connectMsg = connect.querySelector<HTMLElement>('.connect-msg')!;
 
   let retry: (() => void) | null = null;
@@ -125,6 +138,7 @@ export function mountAccount(refs: AccountRefs): void {
   const inAppNote = 'Google sign-in doesn’t work in this app’s browser. Open Haru in Chrome or Safari.';
   if (known) showConnecting();
   else showGate(inApp ? inAppNote : '', false);
+  dropStandIn();
 
   // ---------- the section in Settings
   const who = document.createElement('div');

@@ -224,7 +224,8 @@ async function rest(): Promise<void> {
 }
 // (another page: right after this module has finished running — the pages' own code, fetched on demand, needs it whole)
 const startRest = () => void rest();
-if (currentView() !== 'today') setTimeout(startRest, 0);
+// (or still behind the connecting screen: nothing of Today is seen yet, and signing in is part of the rest)
+if (currentView() !== 'today' || document.documentElement.classList.contains('pre-gate')) setTimeout(startRest, 0);
 else if ('requestIdleCallback' in window) requestIdleCallback(startRest, { timeout: 400 });
 else setTimeout(startRest, 60);
 

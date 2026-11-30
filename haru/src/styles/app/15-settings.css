@@ -151,14 +151,21 @@
 .set-reset .time-field:disabled { opacity: .45; cursor: default; }
 /* the open page never grows past its column: a wide row of choices wraps or scrolls instead */
 .set-page, .set-card { grid-template-columns: minmax(0, 1fr); }
-.set-row > .set-seg { min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
-.set-row > .set-seg::-webkit-scrollbar { display: none; }
+/* a row whose choices do not fit beside the label puts them on a line of their own instead of cutting them off;
+   a line still too narrow (a phone) shares it out evenly and drops the icons */
+.set-row { flex-wrap: wrap; row-gap: 10px; }
+.set-row > .set-label { flex: 1 1 200px; }
+.set-row > .set-seg { flex: none; max-width: 100%; }
+@container set-card (max-width: 420px) {
+  .set-row > .set-seg { flex: 1 1 100%; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  .set-row > .set-seg button { justify-content: center; padding-inline: 6px; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .set-row > .set-seg .ic { display: none; }
+}
+.set-card { container: set-card / inline-size; }
 /* narrow windows (a tablet, half a screen): the choices go under their label */
 @media (max-width: 960px) {
   .settings { grid-template-columns: 210px minmax(0, 1fr); }
   .set-main { padding: 26px 22px 22px; }
-  .set-row { flex-wrap: wrap; row-gap: 10px; }
-  .set-row > .set-label { flex: 1 1 220px; }
 }
 @media (max-width: 720px) {
   /* phones: the sidebar becomes a strip of pages on top */
@@ -168,10 +175,11 @@
   .set-search { flex: 1 1 100%; }
   .set-nav { display: flex; gap: 4px; overflow-x: auto; flex: 1 1 100%; scrollbar-width: none; scroll-snap-type: x proximity; }
   .set-nav::-webkit-scrollbar { display: none; }
+  /* more to the side: the strip fades out at its end instead of cutting a page's name off */
+  .set-nav { mask-image: linear-gradient(90deg, #000 calc(100% - 36px), transparent); padding-right: 24px; }
   .set-nav button { flex: none; height: 34px; }
   .set-nav button[aria-current="true"]::after { display: none; }
   .set-group, .set-promo, .set-me { display: none; }
   .set-main { padding: 20px 16px; }
   .set-title { font-size: 26px; }
-  .set-row { flex-wrap: wrap; }
 }
