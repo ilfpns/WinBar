@@ -269,6 +269,10 @@
 /* off-screen pages stay laid out (just invisible), so switching never re-measures or re-allocates them
    (content-visibility: hidden was tried: start-up lighter, but each page turn then laid the page out anew, 10 → 33 ms) */
 .page:not(.current):not(.leaving) { visibility: hidden; pointer-events: none; }
+/* …once they have been on screen (.seen, ui/view-swipe.ts). A page never opened yet is skipped by layout altogether:
+   no cost while Haru starts (each step of it would lay every hidden page out again) or when a drawer moves, and it is
+   laid out the first time it is turned to — after that it stays laid out, so turning back to it is as quick as ever */
+.page:not(.seen):not(.current):not(.leaving) { content-visibility: hidden; }
 /* during a page turn both pages are on screen; the leaving one stays below the drawers */
 /* each page keeps its own compositor layer, so a turn never starts by building one */
 .page { will-change: transform; }

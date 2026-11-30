@@ -69,7 +69,8 @@ export function mountSchedule(refs: ScheduleRefs): void {
   // rows are re-rendered while sweeping, so track the row under the pointer by delegation
   refs.list.addEventListener('pointerover', (e) => {
     const id = rowId(e.target);
-    setHover(id ?? null);
+    // (a finger has no hover: a tap would only light the task on the dial a moment before its editor opens)
+    if (e.pointerType !== 'touch') setHover(id ?? null);
     if (!press || !id || !(e.buttons & 1)) return;
     if (id === press.id && !press.moved) return;
     press.moved = true;

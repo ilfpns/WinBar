@@ -108,13 +108,16 @@ async function rest(): Promise<void> {
   ]);
   const breath = () => new Promise<void>((r) => setTimeout(r, 0));
   settings.mountSettings();
+  await breath();
   palette.mountPalette();
   changelog.mountChangelog();
   await breath();
   journal.mountJournal(byId('journal-body'));
+  await breath();
   insights.mountInsights(byId('journal'));
   await breath();
   archive.mountArchive(byId('archive-body'), byId('archive-sum'));
+  await breath();
   // someone else's Today, read only
   viewingMod.mountViewing();
   peek.mountPeek(byId('stage'));
@@ -205,6 +208,7 @@ async function rest(): Promise<void> {
   // sign-in and cloud sync start once the local stores exist (memos and images are created by the calendar)
   await breath();
   account.mountAccount({ section: byId('account') });
+  await breath();
   activity.mountActivity();
   // each page's tour, the first time it is opened (Archive → 사용 안내 shows them again)
   tour.mountTours();

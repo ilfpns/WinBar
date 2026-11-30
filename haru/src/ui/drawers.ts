@@ -46,7 +46,14 @@ export function mountDrawers(dialWrap: HTMLElement): void {
   } catch {
     // unreadable: defaults
   }
-  const maxW = () => Math.max(MIN_W, Math.min(900, innerWidth - 160));
+  // the window's width without asking for it mid-frame: reading innerWidth makes the browser lay the page out first
+  // (on a phone, every time). A media query answers narrow or wide on its own; the width itself is kept as it changes.
+  const narrowQ = matchMedia(`(max-width: ${WIDE}px)`);
+  const narrow = () => narrowQ.matches;
+  let vw = 0;
+  new ResizeObserver((e) => (vw = e[0]?.contentRect.width ?? vw)).observe(document.documentElement);
+  const width = () => vw || innerWidth;
+  const maxW = () => Math.max(MIN_W, Math.min(900, width() - 160));
   /** Puts the current page's drawer widths into the layout variables (each right drawer keeps its own). */
   function applyWidths(): void {
     const view = currentView();
@@ -186,15 +193,16 @@ export function mountDrawers(dialWrap: HTMLElement): void {
   function placeDial(): void {
     // only Today shows the dial; coming back to it places it again
     if (currentView() !== 'today') return;
-    const css = getComputedStyle(document.documentElement);
-    const px = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
-    const inset = px('--panel-inset');
-    if (innerWidth <= WIDE) {
-      // narrow screens: drawers overlay the dial, which stays put
+    if (narrow()) {
+      // narrow screens: drawers overlay the dial, which stays put (and nothing needs measuring: reading the
+      // computed style below would make a phone work out the whole page's style in the middle of a frame)
       dialWrap.style.setProperty('--dial-x', '0px');
       dialWrap.style.setProperty('--dial-s', '1');
       return;
     }
+    const css = getComputedStyle(document.documentElement);
+    const px = (name: string) => parseFloat(css.getPropertyValue(name)) || 0;
+    const inset = px('--panel-inset');
     const left = state.drawers.left ? px('--panel-left-w') + 2 * inset + GUTTER : sizes.rail + inset + RAIL_GAP;
     const drawerR = state.drawers.right && hasDrawer('right', 'today') ? px('--panel-right-w') + 2 * inset : 0;
     // looking at someone else's Today: their card stands at the right too, so the dial keeps clear of it
@@ -205,10 +213,10 @@ export function mountDrawers(dialWrap: HTMLElement): void {
     }
     const cardR = card && !card.hidden && sizes.card ? sizes.card + WHO_CARD_GAP : 0;
     const right = drawerR || cardR ? drawerR + cardR + GUTTER : EDGE;
-    const room = innerWidth - left - right;
+    const room = width() - left - right;
     const base = sizes.dial; // layout size, unaffected by the transform
     const scale = base ? Math.min(1, room / base) : 1;
-    const shift = left + room / 2 - innerWidth / 2;
+    const shift = left + room / 2 - width() / 2;
     dialWrap.style.setProperty('--dial-x', `${shift.toFixed(1)}px`);
     dialWrap.style.setProperty('--dial-s', scale.toFixed(4));
   }
@@ -272,12 +280,12 @@ export function mountDrawers(dialWrap: HTMLElement): void {
     if (prev && state.drawers.right) toggleDrawer('right', false);
     for (const d of leaving) if (d.side === 'right') slideAway(d);
     // narrow screens: picking a view from the overlaying menu should reveal it
-    if (innerWidth <= WIDE && state.drawers.left) toggleDrawer('left', false);
+    if (narrow() && state.drawers.left) toggleDrawer('left', false);
     render();
   });
   addEventListener('resize', () => {
     // shrinking to a narrow layout with both drawers out: keep the right one
-    if (innerWidth <= WIDE && state.drawers.left && state.drawers.right) toggleDrawer('left', false);
+    if (narrow() && state.drawers.left && state.drawers.right) toggleDrawer('left', false);
     placeSoon();
   });
   subscribe(render, { drawers: true });

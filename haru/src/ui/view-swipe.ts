@@ -26,6 +26,8 @@ export function mountViewSwipe(pages: Record<View, HTMLElement>): void {
 
   onView((view, prev) => {
     for (const [name, el] of Object.entries(pages)) el.classList.toggle('current', name === view);
+    // once on screen, a page stays laid out while away (see .seen in 03-today.css)
+    pages[view]?.classList.add('seen');
     // a field on the page left behind lets go of the keyboard: typing on the new page must not land in a hidden
     // editor (opened with a command or a shortcut, the focus would otherwise stay where it was)
     const held = document.activeElement;
