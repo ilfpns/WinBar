@@ -2,7 +2,6 @@ import { LARGE, ringsChart } from '../../calendar/day-charts';
 import type { Dial } from '../dial';
 import { CATEGORIES, type Category, contains } from '../model';
 import { select, setStatus, state, subscribe } from '../state';
-import { carryOver, dragWeek, focusDial, moveTask, monthDots, shiftDate, undoMove, unfinishedYesterday, weekStrips } from './today-modes';
 import { remindersOn, toggleReminders } from '../reminders';
 import { currentView, goTo, onView } from '../../ui/router';
 import { onResetAt, resetAt } from '../day-reset';
@@ -11,7 +10,10 @@ import { onPlans } from '../plans';
 import { nowMinutes } from '../time';
 import { DAY, formatDuration } from '../time';
 import { icon, type IconName } from '../../ui/icons';
-import { createFlow, type Flow } from './flow';
+import type { Flow } from './flow';
+
+// the other ways to look at the day are fetched the first time one is picked (most days only the dial is seen)
+const modes = () => import('./today-modes');
 
 /**
  * Today can show the day three ways, all interactive:
@@ -183,6 +185,7 @@ export function mountTodayViews(wrap: HTMLElement, stage: HTMLElement, dial: Dia
   // yesterday's unfinished tasks, over the week: carried to Today or tomorrow, or let go (once per day)
   const CARRY_KEY = 'haru:carry-seen';
   async function carryBar(today: string): Promise<HTMLElement | null> {
+    const { unfinishedYesterday, carryOver, shiftDate } = await modes();
     const { date, tasks } = await unfinishedYesterday(today);
     let seen = '';
     try {
@@ -256,6 +259,8 @@ export function mountTodayViews(wrap: HTMLElement, stage: HTMLElement, dial: Dia
     const now = nowMinutes();
     const today = dayOf();
     const small = compact();
+    const { focusDial, weekStrips, monthDots, dragWeek, moveTask, undoMove } = await modes();
+    if (n !== drawing || !MODES.includes(view)) return;
     const svg = view === 'focus' ? focusDial(state.blocks, now, dayStart, small)
       : view === 'week' ? await weekStrips(today, now, dayStart, small)
         : await monthDots(today, dayStart, small);
@@ -278,11 +283,14 @@ export function mountTodayViews(wrap: HTMLElement, stage: HTMLElement, dial: Dia
     wrap.classList.toggle('thin', view === 'slices');
     wrap.classList.toggle('flowing', view === 'flow');
     if (view === 'flow') {
-      drawing++;
+      const n = ++drawing;
       shownBlocks = state.blocks;
-      flow ??= createFlow();
-      host.replaceChildren(flow.el);
-      flow.render(true);
+      void import('./flow').then(({ createFlow }) => {
+        if (n !== drawing || view !== 'flow') return;
+        flow ??= createFlow();
+        host.replaceChildren(flow.el);
+        flow.render(true);
+      });
       return;
     }
     if (MODES.includes(view)) {

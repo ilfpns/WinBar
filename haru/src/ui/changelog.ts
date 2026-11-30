@@ -17,6 +17,14 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.27',
+    date: '2026-11-30',
+    items: [
+      '시작 코드를 더 나눴어요: 한국어 사전은 한국어로 설정했을 때만, 다른 보기(Flow·주·월·다음 3시간)·Brief·돌아보기는 쓸 때 받아요(첫 화면 JS 205 → 169kB, 메인 파일 205 → 54kB)',
+      '한국어 화면은 사전을 받는 몇 ms 동안 잠깐 가려 두어, 영어가 먼저 비치지 않아요',
+    ],
+  },
+  {
     version: '2.26',
     date: '2026-11-30',
     items: [

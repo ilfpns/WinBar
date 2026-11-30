@@ -2,7 +2,6 @@ import { formatDuration, hhmm, mod, nowMinutes, snap } from './time';
 import { type Block, STATUS_LABEL, STATUSES, contains, firstFreeSlot, labelOf, statusOf } from './model';
 import { cycleStatus, openDraft, select, state, subscribe, toggleSelected } from './state';
 import { setHover } from './hover';
-import { openReview } from './review';
 import { icon } from '../ui/icons';
 import { cheersFor, onCheers } from '../cloud/cheers';
 
@@ -121,7 +120,7 @@ export function mountSchedule(refs: ScheduleRefs): void {
       refs.sum.innerHTML = '<div class="sum-line"><strong></strong><span class="meta"></span><button type="button" class="icon-btn sum-review" aria-label="Review the day" title="Review the day"></button></div><div class="sum-bar"><i></i></div>';
       const btn = refs.sum.querySelector<HTMLButtonElement>('.sum-review')!;
       btn.append(icon('chart-column'));
-      btn.addEventListener('click', () => void openReview(undefined, 'day'));
+      btn.addEventListener('click', () => void import('./review').then((m) => m.openReview(undefined, 'day')));
     }
     refs.sum.querySelector('strong')!.textContent = `${done.length}/${shown.length} done`;
     refs.sum.querySelector('.meta')!.textContent = left ? `${formatDuration(Math.round(left))} left` : 'All done';

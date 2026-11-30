@@ -22,8 +22,15 @@
       if (t === 'neon') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#020205');
       if (t === 'liquid') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000');
       document.documentElement.lang = localStorage.getItem('haru:lang') === 'ko' ? 'ko' : 'en';
+      // Korean: the page waits unseen (a few ms) for its dictionary, which comes in its own file (main.ts), so no
+      // English flashes first; never longer than 1.5 s
+      if (document.documentElement.lang === 'ko') {
+        document.documentElement.classList.add('ko-wait');
+        setTimeout(function () { document.documentElement.classList.remove('ko-wait'); }, 1500);
+      }
     } catch (e) { document.documentElement.dataset.theme = 'dark'; }
   </script>
+  <style>html.ko-wait body { visibility: hidden; }</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&display=swap"></noscript>

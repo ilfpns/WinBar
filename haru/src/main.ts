@@ -19,16 +19,14 @@ import { mountSchoolAuto } from './timetable/school-auto';
 import { mountTodayViews } from './timetable/views/today-views';
 import { mountReminders } from './timetable/reminders';
 import { mountStreaks } from './timetable/streaks';
-import { mountReview } from './timetable/review';
 import { mountGreeting } from './ui/greeting';
 import { mountPwa } from './ui/pwa';
 import { mountTitlebar } from './ui/titlebar';
-import { mountI18n } from './ui/i18n';
+import { lang } from './ui/i18n';
 import { mountFeatures } from './ui/features';
 import { mountPageOrder, mountRailAll } from './ui/page-order';
 import { mountSaver } from './ui/saver';
 import { addSplit } from './ui/splitter';
-import { mountBrief } from './timetable/views/brief';
 import { mountCheers } from './cloud/cheers';
 import { viewing } from './cloud/viewing';
 import { anyPopOpen } from './ui/popover';
@@ -48,7 +46,15 @@ window.addEventListener('vite:preloadError', (e) => {
   e.preventDefault();
   location.reload();
 });
-mountI18n();
+// (the dictionary comes in its own file, only with Korean picked: English never loads it)
+if (lang() === 'ko') {
+  try {
+    (await import('./ui/i18n-ko')).mountKorean();
+  } finally {
+    // shown again, translated (index.html hid it until now)
+    document.documentElement.classList.remove('ko-wait');
+  }
+}
 mountViewSwipe({ today: byIdEarly('stage'), calendar: byIdEarly('calendar'), news: byIdEarly('news'), words: byIdEarly('words'), journal: byIdEarly('journal'), archive: byIdEarly('archive'), board: byIdEarly('board'), library: byIdEarly('library') });
 mountRouter();
 mountFeatures();
@@ -87,8 +93,6 @@ mountSchoolAuto();
 mountTodayViews(document.querySelector<HTMLElement>('.dial-wrap')!, byId('stage'), dial);
 mountReminders();
 mountStreaks();
-mountReview();
-mountBrief();
 mountCheers();
 mountGreeting(byId('stage'));
 mountTemplates({ list: byId('tpl-list'), form: byId<HTMLFormElement>('tpl-save'), status: byId('tpl-status') });
@@ -207,6 +211,9 @@ async function rest(): Promise<void> {
 
   // sign-in and cloud sync start once the local stores exist (memos and images are created by the calendar)
   await breath();
+  // the weekly and daily cards that come up by themselves (a few seconds in, at most once a day)
+  void import('./timetable/review').then((m) => m.mountReview());
+  void import('./timetable/views/brief').then((m) => m.mountBrief());
   account.mountAccount({ section: byId('account') });
   await breath();
   activity.mountActivity();
