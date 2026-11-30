@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.29** (2026-11-30) — 검색 창이 열린 동안 wheel·touch를 캡처 단계에서 막음(열린 동안만 리스너, 목록 안은 스크롤 허용), `dialog[open]`이 있으면 페이지 넘김 안 함
 - **v2.28** (2026-11-30) — 시작 시 Today 깜빡임 제거(index.html의 `pre-gate`와 연결 화면 대역, account가 이어받음, 그동안 나머지 준비는 바로 시작), 설정 선택 버튼 잘림(행 줄바꿈, 카드 420px 이하에서 균등 분할), 지연 로딩한 07-news.css가 휴대폰 규칙을 덮어쓰던 순서 문제(News 크기 규칙을 01-base로)
 - **v2.27** (2026-11-30) — 한국어 사전 분리(`i18n-ko.ts`, 한국어일 때만 import, 그동안 `html.ko-wait`로 가림), today-modes·flow·brief·review 지연 import. 첫 화면 JS 205→169kB
 - **v2.26** (2026-11-30) — 조각 보기의 분 단위 갱신은 한 프레임만(`redraw`), 0.7초 60fps 깨우기 없음

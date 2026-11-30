@@ -63,6 +63,8 @@ export function mountViewSwipe(pages: Record<View, HTMLElement>): void {
    */
   const where = (target: EventTarget | null, dir: 1 | -1): 'no' | 'scroll' | 'edge' | 'flat' => {
     const el = target instanceof Element ? target : null;
+    // a window up in front (Settings, a question, a review card): the page behind it stays put
+    if (document.querySelector('dialog[open]')) return 'no';
     // inside drawers, editors, popovers and text fields the wheel belongs to them
     if (el?.closest('.drawer, .time-pop, textarea, input, select, md-editor')) return 'no';
     // an inner area that can still scroll that way (e.g. the calendar's day panel) scrolls first

@@ -260,6 +260,7 @@ function build(): { el: HTMLElement; open: () => void } {
   function close(): void {
     if (native) d.hidePopover();
     else d.hidden = true;
+    holding(false);
   }
   if (!native) {
     addEventListener('keydown', (e) => isOpen() && e.key === 'Escape' && close(), true);
@@ -290,6 +291,21 @@ function build(): { el: HTMLElement; open: () => void } {
   });
   // (a press outside the card, or Esc, closes it: the popover's own light dismiss)
   document.body.append(d);
+  if (native) d.addEventListener('toggle', (e) => (e as ToggleEvent).newState === 'closed' && holding(false));
+  // while it is up, nothing behind it moves: a wheel or a swipe neither turns the page nor scrolls it, only the
+  // list scrolls (taken here, before the page turner and the pages get it)
+  // (listening only while it is up: a blocking wheel listener would hold up every scroll of the app)
+  const hold = (e: Event) => {
+    e.stopPropagation();
+    if (e.cancelable && (e.type === 'wheel' || e.type === 'touchmove') && !(e.target instanceof Node && list.contains(e.target))) e.preventDefault();
+  };
+  const GESTURES = ['wheel', 'touchstart', 'touchmove', 'touchend'];
+  const holding = (on: boolean) => {
+    for (const type of GESTURES) {
+      if (on) addEventListener(type, hold, { capture: true, passive: false });
+      else removeEventListener(type, hold, { capture: true });
+    }
+  };
 
   /** Shows it with what there is now (commands, today, pages, memos); past days are added when they are read. */
   const open = () => {
@@ -299,6 +315,7 @@ function build(): { el: HTMLElement; open: () => void } {
     at = 0;
     if (native) d.showPopover();
     else d.hidden = false;
+    holding(true);
     paint();
     input.focus();
     void pastItems().then((p) => {

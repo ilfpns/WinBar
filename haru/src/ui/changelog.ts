@@ -17,6 +17,14 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.29',
+    date: '2026-11-30',
+    items: [
+      '⌘K 검색 창이 떠 있는 동안 휠이나 위아래 스와이프에 뒤의 페이지가 넘어가거나 움직이지 않아요. 목록만 스크롤돼요',
+      '설정 같은 창이 열려 있을 때도 뒤의 페이지는 그대로 있어요',
+    ],
+  },
+  {
     version: '2.28',
     date: '2026-11-30',
     items: [
