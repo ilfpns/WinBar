@@ -26,7 +26,8 @@
 [data-theme="liquid"] :is(.btn-sm, .btn-ghost, .btn-solid, .chip, .gap-add, .ed-note-add, .wheel-now) { border-radius: 999px; }
 [data-theme="liquid"] .btn-solid { background: rgba(255, 255, 255, 0.92); color: #0b0d1c; box-shadow: 0 6px 18px -6px rgba(255, 255, 255, 0.35); }
 [data-theme="liquid"] .btn-solid:hover { background: #fff; }
-[data-theme="liquid"] .btn-ghost, [data-theme="liquid"] .btn-sm { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
+/* (a small button that is also the accent one keeps its colour: its dark label is made for it) */
+[data-theme="liquid"] .btn-ghost, [data-theme="liquid"] .btn-sm:not(.btn-accent) { background: rgba(255, 255, 255, 0.12); box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25); }
 [data-theme="liquid"] .seg, [data-theme="liquid"] .status-seg { background: rgba(255, 255, 255, 0.08); box-shadow: inset 0 1px 1px rgba(0, 0, 0, 0.18); border-radius: 999px; }
 [data-theme="liquid"] .seg button, [data-theme="liquid"] .status-seg button, [data-theme="liquid"] .status-seg::before { border-radius: 999px; }
 [data-theme="liquid"] .seg [aria-checked="true"], [data-theme="liquid"] .seg [aria-selected="true"] { background: rgba(255, 255, 255, 0.2); color: #fff; box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 4px 12px -4px rgba(0, 0, 0, 0.35); }

@@ -32,7 +32,7 @@ body.switching .calendar-view, .calendar-view:not(.current) { transition: none; 
 @keyframes stats-out { to { opacity: 0; transform: translate3d(0, 8px, 0) scale(.98); } }
 @keyframes fade-in { from { opacity: 0; } }
 .stats-head { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
-.stats-head h2 { flex: 1; margin: 0; font-size: 26px; font-weight: 400; letter-spacing: var(--tracking-heading); color: var(--text-strong); }
+.stats-head h2 { flex: 1; min-width: 0; margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: clamp(19px, 5.4vw, 26px); font-weight: 400; letter-spacing: var(--tracking-heading); color: var(--text-strong); }
 .stats-tabs { display: flex; gap: 4px; }
 .stats-tabs .chip { width: auto; height: 26px; padding: 0 10px; font-size: 12px; }
 .stats-tabs .chip[aria-pressed="true"] { color: var(--bg); background: var(--text); border-color: var(--text); }

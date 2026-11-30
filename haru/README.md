@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.31** (2026-11-30) — 4개 테마 × 2개 폭 × 창·팝업 17종 자동 점검(네모 틀·글자 대비): Liquid `.btn-sm`이 `.btn-accent`의 배경만 덮던 것(`:not(.btn-accent)`), 통계 제목 한 줄, Light 설정 계정 줄 대비
 - **v2.30** (2026-11-30) — Liquid의 `dialog` 유리 규칙을 `dialog:not(.modal)`과 `.modal .modal-card`로 나눔(작은 대화상자의 투명한 바깥 틀에 네모 배경·테두리가 칠해지던 것)
 - **v2.29** (2026-11-30) — 검색 창이 열린 동안 wheel·touch를 캡처 단계에서 막음(열린 동안만 리스너, 목록 안은 스크롤 허용), `dialog[open]`이 있으면 페이지 넘김 안 함
 - **v2.28** (2026-11-30) — 시작 시 Today 깜빡임 제거(index.html의 `pre-gate`와 연결 화면 대역, account가 이어받음, 그동안 나머지 준비는 바로 시작), 설정 선택 버튼 잘림(행 줄바꿈, 카드 420px 이하에서 균등 분할), 지연 로딩한 07-news.css가 휴대폰 규칙을 덮어쓰던 순서 문제(News 크기 규칙을 01-base로)

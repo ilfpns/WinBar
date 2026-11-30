@@ -17,6 +17,15 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.31',
+    date: '2026-11-30',
+    items: [
+      'Liquid 테마에서 Tasks 빈 화면의 "Add a task" 버튼 글자가 배경에 묻혀 안 보이던 것을 고쳤어요',
+      '휴대폰에서 통계 창 제목(월·연도)이 두 줄로 꺾이던 것을 한 줄로 맞췄어요',
+      'Light 테마 설정의 계정 줄 글자가 너무 흐리던 것을 또렷하게 했어요',
+    ],
+  },
+  {
     version: '2.30',
     date: '2026-11-30',
     items: [
