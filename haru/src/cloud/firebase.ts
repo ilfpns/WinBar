@@ -28,7 +28,19 @@ export const loadFirebase = () => (loading ??= load().catch((e: unknown) => {
 async function load() {
   const [{ initializeApp, getApps }, authMod, fs] = await Promise.all([import('firebase/app'), import('firebase/auth'), import('firebase/firestore')]);
   const app = getApps()[0] ?? initializeApp(config as Record<string, string>);
-  const auth = authMod.getAuth(app);
+  // the sign-in is kept in localStorage, which tells other tabs by an event, rather than IndexedDB, which Firebase
+  // checks every 0.8 s for as long as the page is open. A sign-in kept in IndexedDB by an earlier version is moved
+  // over by Firebase itself on the first load (it looks in every store listed, and keeps it in the first).
+  let auth: ReturnType<typeof authMod.getAuth>;
+  try {
+    auth = authMod.initializeAuth(app, {
+      persistence: [authMod.browserLocalPersistence, authMod.indexedDBLocalPersistence, authMod.browserSessionPersistence],
+      popupRedirectResolver: authMod.browserPopupRedirectResolver,
+    });
+  } catch {
+    // already set up (a load tried again): the one there is
+    auth = authMod.getAuth(app);
+  }
   // Firestore keeps its own offline copy and queues writes made offline. A field left undefined is dropped
   // instead of refusing the whole write. A browser that can't keep the copy (storage blocked, a private window)
   // still syncs, from memory.

@@ -153,7 +153,8 @@ export function mountDrawers(dialWrap: HTMLElement): void {
    * so the browser animates it on the compositor at the display's refresh rate.
    */
   // sizes kept as they change (reading offsetWidth here would force a layout of the whole page mid-click)
-  const sizes = { dial: dialWrap.offsetWidth, rail: rail.offsetWidth, card: 0 };
+  // (filled in by the observer below, whose first call comes right after the first layout: not measured here)
+  const sizes = { dial: 0, rail: 0, card: 0 };
   let cardSeen: Element | null = null;
   const sized = new ResizeObserver((entries) => {
     for (const e of entries) {

@@ -9,7 +9,7 @@ import { fromDataUrl, imagesStore, onImagesChanged, toDataUrl } from '../calenda
 import { checkinStore } from '../calendar/attendance';
 import type { ListStore } from '../storage/list-store';
 import { wordsStore } from '../words/words';
-import { folderStore, journalStore } from '../journal/journal';
+import { folderStore, journalStore } from '../journal/journal-store';
 import { logChange, startLog } from './log';
 import { mergeLists } from './merge';
 import type { Template } from '../timetable/templates';

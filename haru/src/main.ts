@@ -13,9 +13,6 @@ import { mountDrawers } from './ui/drawers';
 import { hydrateIcons } from './ui/icons';
 import { currentView, mountRouter, onView, type View } from './ui/router';
 import { mountViewSwipe } from './ui/view-swipe';
-import { mountCalendar } from './calendar/calendar';
-import { mountBackup } from './storage/backup';
-import { mountWinBarLink } from './ui/winbar';
 import { mountTemplates } from './timetable/templates-ui';
 import { trackHistory } from './timetable/history';
 import { mountSchoolAuto } from './timetable/school-auto';
@@ -23,28 +20,17 @@ import { mountTodayViews } from './timetable/views/today-views';
 import { mountReminders } from './timetable/reminders';
 import { mountStreaks } from './timetable/streaks';
 import { mountReview } from './timetable/review';
-import { mountAccount } from './cloud/account';
-import { mountActivity } from './cloud/activity';
-import { mountJournal } from './journal/journal';
-import { mountSettings } from './ui/settings';
-import { mountPalette } from './ui/palette';
 import { mountGreeting } from './ui/greeting';
 import { mountPwa } from './ui/pwa';
 import { mountTitlebar } from './ui/titlebar';
-import { mountChangelog } from './ui/changelog';
 import { mountI18n } from './ui/i18n';
 import { mountFeatures } from './ui/features';
 import { mountPageOrder, mountRailAll } from './ui/page-order';
 import { mountSaver } from './ui/saver';
-import { mountArchive } from './archive/archive';
-import { mountTours } from './ui/tour';
-import { mountInsights } from './journal/insights';
 import { addSplit } from './ui/splitter';
-import { mountPeek } from './timetable/views/peek';
-import { mountProfileCard } from './timetable/views/profile-card';
 import { mountBrief } from './timetable/views/brief';
 import { mountCheers } from './cloud/cheers';
-import { mountViewing, viewing } from './cloud/viewing';
+import { viewing } from './cloud/viewing';
 import { anyPopOpen } from './ui/popover';
 
 hydrateIcons();
@@ -112,19 +98,29 @@ mountPwa();
 // Today first: everything below (the other pages, Settings, search, sign-in and sync) is built right after the
 // first frame, when the browser has a moment, so the dial shows without waiting for pages that aren't on screen.
 // Landing on another page builds it all at once.
-function rest(): void {
-  mountSettings();
-  mountPalette();
-  mountChangelog();
-  mountJournal(byId('journal-body'));
-  mountInsights(byId('journal'));
-  mountArchive(byId('archive-body'), byId('archive-sum'));
+async function rest(): Promise<void> {
+  // their code comes in its own files, fetched now in one go; then each part is built in a task of its own, so a
+  // slow phone never has one long freeze (a click or a key in between is answered right away)
+  const [settings, palette, changelog, journal, insights, archive, viewingMod, peek, profile, winbar, backup, calendar, account, activity, tour] = await Promise.all([
+    import('./ui/settings'), import('./ui/palette'), import('./ui/changelog'), import('./journal/journal'), import('./journal/insights'),
+    import('./archive/archive'), import('./cloud/viewing'), import('./timetable/views/peek'), import('./timetable/views/profile-card'),
+    import('./ui/winbar'), import('./storage/backup'), import('./calendar/calendar'), import('./cloud/account'), import('./cloud/activity'), import('./ui/tour'),
+  ]);
+  const breath = () => new Promise<void>((r) => setTimeout(r, 0));
+  settings.mountSettings();
+  palette.mountPalette();
+  changelog.mountChangelog();
+  await breath();
+  journal.mountJournal(byId('journal-body'));
+  insights.mountInsights(byId('journal'));
+  await breath();
+  archive.mountArchive(byId('archive-body'), byId('archive-sum'));
   // someone else's Today, read only
-  mountViewing();
-  mountPeek(byId('stage'));
-  mountProfileCard(byId('stage'));
-  mountWinBarLink();
-  mountBackup({
+  viewingMod.mountViewing();
+  peek.mountPeek(byId('stage'));
+  profile.mountProfileCard(byId('stage'));
+  winbar.mountWinBarLink();
+  backup.mountBackup({
     status: byId('backup-status'),
     auto: byId('backup-auto'),
     exportBtn: byId('backup-export'),
@@ -172,7 +168,8 @@ function rest(): void {
     addSplit(lb, { key: 'library-stage', axis: 'y', pane: lb.querySelector<HTMLElement>('.lib-stage')!, prop: '--stage-h', min: 240, max: () => innerHeight - 260, enabled: () => innerWidth > 760 });
   });
   onFirstShow('board', async () => (await import('./board/board')).mountBoard(byId('board-body'), byId('board-sum')));
-  mountCalendar({
+  await breath();
+  calendar.mountCalendar({
     month: byId('cal-month'),
     year: byId('cal-year'),
     prev: byId('cal-prev'),
@@ -187,6 +184,7 @@ function rest(): void {
     day: byId('cal-day'),
   });
 
+  await breath();
   // seams between the panels: drag to give one more room (kept per page; double-click resets)
   {
     const side = (host: HTMLElement, key: string, pane: HTMLElement, after: boolean, min: number, keep: number) =>
@@ -205,15 +203,19 @@ function rest(): void {
   }
 
   // sign-in and cloud sync start once the local stores exist (memos and images are created by the calendar)
-  mountAccount({ section: byId('account') });
-  mountActivity();
+  await breath();
+  account.mountAccount({ section: byId('account') });
+  activity.mountActivity();
   // each page's tour, the first time it is opened (Archive → 사용 안내 shows them again)
-  mountTours();
+  tour.mountTours();
+  // what the new parts put on the page in English is translated, its icons drawn
+  hydrateIcons();
 }
 // (another page: right after this module has finished running — the pages' own code, fetched on demand, needs it whole)
-if (currentView() !== 'today') setTimeout(rest, 0);
-else if ('requestIdleCallback' in window) requestIdleCallback(rest, { timeout: 400 });
-else setTimeout(rest, 60);
+const startRest = () => void rest();
+if (currentView() !== 'today') setTimeout(startRest, 0);
+else if ('requestIdleCallback' in window) requestIdleCallback(startRest, { timeout: 400 });
+else setTimeout(startRest, 60);
 
 /** Says so, briefly, when Ctrl+Z (or its redo) has nothing to take back. */
 function flashNothing(again: boolean): void {

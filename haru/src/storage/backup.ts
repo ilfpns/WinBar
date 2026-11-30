@@ -8,7 +8,7 @@ import { type Template, allTemplates, onTemplates, replaceTemplates, templatesFr
 import { type DaySnapshot, allDays, clearDays, restoreDays } from '../timetable/history';
 import { type Plan, allPlans, onPlans, plansFromRemote, plansUpdated, replacePlans } from '../timetable/plans';
 import { type Word, wordsStore } from '../words/words';
-import { type Entry, type Folder, folderStore, journalStore } from '../journal/journal';
+import { type Entry, type Folder, folderStore, journalStore } from '../journal/journal-store';
 import { checkinStore } from '../calendar/attendance';
 import { askConfirm } from '../ui/modal';
 

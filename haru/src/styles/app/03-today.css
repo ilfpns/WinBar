@@ -266,7 +266,8 @@
 
 /* ---------- views: Today (the dial) and Calendar share the page */
 /* pages: only the current one (and, mid-turn, the one sliding away) is on screen */
-/* off-screen pages stay laid out (just invisible), so switching never re-measures or re-allocates them */
+/* off-screen pages stay laid out (just invisible), so switching never re-measures or re-allocates them
+   (content-visibility: hidden was tried: start-up lighter, but each page turn then laid the page out anew, 10 → 33 ms) */
 .page:not(.current):not(.leaving) { visibility: hidden; pointer-events: none; }
 /* during a page turn both pages are on screen; the leaving one stays below the drawers */
 /* each page keeps its own compositor layer, so a turn never starts by building one */

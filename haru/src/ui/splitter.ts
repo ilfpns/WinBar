@@ -58,7 +58,13 @@ export function addSplit(host: HTMLElement, o: SplitOptions): void {
   target.classList.toggle('split-sized', !!saved);
 
   /** Lays the seam over the gap beside (or under) the pane. */
+  // (on a page not on screen it waits: measuring there would make the browser lay out a page it is skipping, and
+  // it is placed the moment that page comes on)
+  const page = host.closest<HTMLElement>('.page');
+  let waiting = false;
   const place = () => {
+    if (page && !page.classList.contains('current')) return void (waiting = true);
+    waiting = false;
     const hidden = !o.pane.offsetParent || (getComputedStyle(host).display === 'flex' && o.axis === 'x') || (o.enabled ? !o.enabled() : false);
     seam.hidden = hidden;
     if (hidden) return;
@@ -77,6 +83,7 @@ export function addSplit(host: HTMLElement, o: SplitOptions): void {
       seam.style.width = `${p.width}px`;
     }
   };
+  if (page) new MutationObserver(() => waiting && page.classList.contains('current') && place()).observe(page, { attributes: true, attributeFilter: ['class'] });
   new ResizeObserver(place).observe(host);
   new ResizeObserver(place).observe(o.pane);
   // (a window resize reaches the seam through the observers above, after layout, where measuring is free)

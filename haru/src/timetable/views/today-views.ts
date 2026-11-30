@@ -237,8 +237,10 @@ export function mountTodayViews(wrap: HTMLElement, stage: HTMLElement, dial: Dia
 
   /** On a narrow screen the modes draw in a smaller box, so they read larger. */
   const compact = () => host.clientWidth > 0 && host.clientWidth < 620;
-  let wasCompact = compact();
+  // (first measured by the observer, after layout, rather than while the page is being put together)
+  let wasCompact: boolean | null = null;
   new ResizeObserver(() => {
+    if (wasCompact === null) return void (wasCompact = compact());
     if (compact() === wasCompact) return;
     wasCompact = compact();
     if (MODES.includes(view)) void renderMode();

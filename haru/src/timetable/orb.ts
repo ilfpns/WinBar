@@ -159,7 +159,12 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
   };
   new MutationObserver(newColours).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', newColours);
-  let restRgb = rgbOf('var(--line-strong)');
+  // colours are worked out at the first frame, not while the page is being put together: asking for a computed colour
+  // then would make the browser lay out the whole page early, only to do it again a moment later
+  let restRgb: RGB = [0, 0, 0];
+  let styled = false;
+  /** What the dial asked for before the first frame, applied then. */
+  const early: (() => void)[] = [];
 
   const dots: Dot[] = [];
   for (let y = -R; y <= R; y += GAP) {
@@ -195,11 +200,11 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     canvas.height = canvas.width;
     scale = canvas.width / ORB_SPAN;
   };
+  // (measured by the observer, after layout: its first call comes right after the first one)
   new ResizeObserver(() => {
     fit();
     wake();
   }).observe(canvas);
-  fit();
 
   let last = performance.now();
   let painted = false;
@@ -251,6 +256,12 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
   });
   function frame(now: number): void {
     idleTimer = 0;
+    if (!styled && cssW) {
+      styled = true;
+      restRgb = rgbOf('var(--line-strong)');
+      for (const dot of dots) dot.rgb = [...restRgb];
+      early.splice(0).forEach((fn) => fn());
+    }
     const dt = Math.min(64, now - last);
     last = now;
     // off screen, sliding with its page (the last frame is held), or under one of Today's charts: the loop
@@ -330,8 +341,9 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
   onMotion(wake);
   wake();
 
-  return {
+  const api: Orb = {
     setDone(ranges) {
+      if (!styled) return void (early.push(() => api.setDone(ranges)), wake());
       // the same as last time (a periodic redraw of the dial): nothing to wake for
       const sig = JSON.stringify(ranges);
       if (sig === doneSig) return;
@@ -346,6 +358,7 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     },
 
     focus(ranges) {
+      if (!styled) return void (early.push(() => api.focus(ranges)), wake());
       const sig = JSON.stringify(ranges ?? null);
       if (sig === focusSig) return;
       focusSig = sig;
@@ -364,6 +377,7 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     },
 
     setSlices(ranges, now) {
+      if (!styled) return void (early.push(() => api.setSlices(ranges, now)), wake());
       // no slices before and none now, or the same ones within the same minute: nothing to wake for
       const sig = ranges ? `${Math.floor(now)}${JSON.stringify(ranges)}` : '';
       if (sig === sliceSig) return;
@@ -384,7 +398,7 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     },
 
     play(moment, color, range) {
-      if (lessMotion()) return;
+      if (lessMotion() || !styled) return;
       wake();
       const kind = MOMENTS[moment];
       const order = PATTERNS[pick(kind.orders)]!;
@@ -399,4 +413,5 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
       });
     },
   };
+  return api;
 }
