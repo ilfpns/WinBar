@@ -447,6 +447,19 @@ export class MdEditor extends HTMLElement {
       this.insert(`\n${e.inputType === 'insertText' ? e.data ?? '' : ''}`, end, end);
       return;
     }
+    // Notion's shortcuts at a line's start, on the space after them: [] a to-do, > a toggle, " a quote
+    if (e.inputType === 'insertText' && e.data === ' ' && !this.composing && !e.isComposing) {
+      const v = this.value;
+      const c = this.caret();
+      const { start } = this.lineAt(v, c);
+      const m = /^(\s*)(\[[ xX]?\]|>|")$/.exec(v.slice(start, c));
+      const to = m && !this.lineEl()?.matches('.code, .fence') ? (m[2] === '>' ? '▾ ' : m[2] === '"' ? '| ' : `- [${/x/i.test(m[2]!) ? 'x' : ' '}] `) : null;
+      if (to) {
+        e.preventDefault();
+        this.insert(m![1] + to, start, c);
+        return;
+      }
+    }
     if (!this.pending) this.pending = { text: this.value, caret: this.caret() };
     // a soft break (Shift+Enter): a new line inside the same block — in a list item it goes on under the item's
     // words, in a quote or callout the box carries on; elsewhere a plain new line
@@ -1191,7 +1204,8 @@ ${newRow}${v.slice(end)}`);
     const without = v.slice(0, this.menuAt) + v.slice(caret);
     const { start, end, text } = this.lineAt(without, this.menuAt);
     this.remember(v, caret);
-    if (b.prefix) {
+    // (Text has an empty prefix: the line's mark comes off)
+    if (b.prefix !== undefined) {
       const m = MARKER.exec(text)!;
       const rest = text.slice(m[0].length);
       const lineText = m[1] + b.prefix + rest.replace(/\s+$/, '');

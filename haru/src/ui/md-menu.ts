@@ -2,14 +2,15 @@ import { icon, type IconName } from './icons';
 
 /** The blocks the / menu offers: each rewrites the line (or inserts text). */
 export const BLOCKS: { id: string; label: string; hint: string; icon: IconName; keys: string; prefix?: string; insert?: () => string }[] = [
-  { id: 'h1', label: 'Heading 1', hint: '#', icon: 'chevron-right', keys: 'h1 heading title 제목', prefix: '# ' },
-  { id: 'h2', label: 'Heading 2', hint: '##', icon: 'chevron-right', keys: 'h2 heading subtitle 제목', prefix: '## ' },
-  { id: 'h3', label: 'Heading 3', hint: '###', icon: 'chevron-right', keys: 'h3 heading 제목', prefix: '### ' },
-  { id: 'ul', label: 'Bulleted list', hint: '-', icon: 'circle-dot', keys: 'bullet list ul 목록', prefix: '- ' },
-  { id: 'ol', label: 'Numbered list', hint: '1.', icon: 'circle-dot', keys: 'numbered list ol 번호', prefix: '1. ' },
-  { id: 'todo', label: 'To-do', hint: '[ ]', icon: 'circle-check', keys: 'todo task check 할일 체크', prefix: '- [ ] ' },
-  { id: 'toggle', label: 'Toggle', hint: '▾', icon: 'chevron-right', keys: 'toggle fold collapse details 토글 접기 펼치기', prefix: '▾ ' },
-  { id: 'quote', label: 'Quote', hint: '|', icon: 'quote', keys: 'quote 인용 |', prefix: '| ' },
+  { id: 'text', label: 'Text', hint: '', icon: 'type', keys: 'text plain paragraph 텍스트 본문 일반', prefix: '' },
+  { id: 'h1', label: 'Heading 1', hint: '#', icon: 'chevron-right', keys: 'h1 heading1 heading title 제목', prefix: '# ' },
+  { id: 'h2', label: 'Heading 2', hint: '##', icon: 'chevron-right', keys: 'h2 heading2 heading subtitle 제목', prefix: '## ' },
+  { id: 'h3', label: 'Heading 3', hint: '###', icon: 'chevron-right', keys: 'h3 heading3 heading 제목', prefix: '### ' },
+  { id: 'ul', label: 'Bulleted list', hint: '-', icon: 'circle-dot', keys: 'bullet bulleted list ul 글머리 목록', prefix: '- ' },
+  { id: 'ol', label: 'Numbered list', hint: '1.', icon: 'circle-dot', keys: 'num numbered list ol 번호', prefix: '1. ' },
+  { id: 'todo', label: 'To-do', hint: '[]', icon: 'circle-check', keys: 'todo to-do checkbox task check 할일 체크', prefix: '- [ ] ' },
+  { id: 'toggle', label: 'Toggle', hint: '>', icon: 'chevron-right', keys: 'toggle fold collapse details 토글 접기 펼치기', prefix: '▾ ' },
+  { id: 'quote', label: 'Quote', hint: '"', icon: 'quote', keys: 'quote 인용 |', prefix: '| ' },
   { id: 'callout', label: 'Callout', hint: '[!]', icon: 'lightbulb', keys: 'callout note 콜아웃 강조 메모', prefix: '> [!note] ' },
   { id: 'tip', label: 'Tip callout', hint: '[!tip]', icon: 'sparkles', keys: 'callout tip 팁 콜아웃', prefix: '> [!tip] ' },
   { id: 'info', label: 'Info callout', hint: '[!info]', icon: 'info', keys: 'callout info 정보 콜아웃', prefix: '> [!info] ' },

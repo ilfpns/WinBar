@@ -42,6 +42,8 @@ function inline(text: string): string {
     .replace(/(^|[^*\w])\*(?!\s)(.+?)\*(?!\w)/g, '$1<em>$2</em>')
     .replace(/(^|[^_\w])_(?!\s)(.+?)_(?!\w)/g, '$1<em>$2</em>')
     .replace(/~~(.+?)~~/g, '<del>$1</del>')
+    // Notion's strike: one tilde each side
+    .replace(/(^|[^~\w])~(?![\s~])([^~]+?)~(?![~\w])/g, '$1<del>$2</del>')
     .replace(/==([^=]+?)==/g, '<mark class="md-hl">$1</mark>')
     .replace(new RegExp(`\\{(${COLORS})\\}(.+?)\\{\\/\\}`, 'g'), '<span class="md-c" data-c="$1">$2</span>');
   return s.replace(/\u0000(\d+)\u0000/g, (_, i: string) => kept[Number(i)]!);

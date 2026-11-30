@@ -128,17 +128,20 @@ body.planning .today-views { visibility: hidden; }
 .review-tile strong { font-size: 22px; font-weight: 500; color: var(--text-strong); letter-spacing: -.02em; }
 .review-sub { font-size: 11px; color: var(--text-subtle); }
 .review-empty { margin: 0; grid-column: 1 / -1; font-size: 14px; color: var(--text-subtle); }
-.review-cats { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.review-cats li { display: grid; grid-template-columns: 8px 76px minmax(0, 1fr) 112px 54px; align-items: center; gap: 10px; font-size: 13px; }
+/* every row shares the list's columns (subgrid), so the done figures, the slashes and the planned ones line up
+   however long any of them is: done right-aligned against its slash, planned left-aligned after it */
+.review-cats { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: 8px auto minmax(0, 1fr) auto auto auto; column-gap: 10px; row-gap: 8px; }
+.review-cats li { grid-column: 1 / -1; display: grid; grid-template-columns: subgrid; align-items: center; font-size: 13px; }
 .review-cats .dot { width: 8px; height: 8px; border-radius: 2px; background: var(--c); }
 .review-cats .n { color: var(--text); }
 .review-bar { position: relative; height: 8px; border-radius: 4px; background: rgb(var(--ink) / .05); overflow: hidden; }
 .review-bar span { position: absolute; inset: 0 auto 0 0; border-radius: 4px; }
 .review-bar .plan { background: color-mix(in srgb, var(--c) 28%, transparent); }
 .review-bar .done { background: var(--c); }
-.review-cats .v { font: 400 11px var(--font-mono); color: var(--text-subtle); white-space: nowrap; text-align: right; }
-.review-cats .v b { font-weight: 500; color: var(--text); }
-.review-cats.no-delta li { grid-template-columns: 8px 76px minmax(0, 1fr) 112px; }
+.review-cats :is(.v, .vp) { font: 400 11px var(--font-mono); white-space: nowrap; font-variant-numeric: tabular-nums; }
+.review-cats .v { font-weight: 500; color: var(--text); text-align: right; }
+.review-cats .vp { margin-left: -6px; color: var(--text-subtle); }
+.review-cats.no-delta { grid-template-columns: 8px auto minmax(0, 1fr) auto auto; }
 .review-cats.no-delta .d { display: none; }
 .review-cats .d { font: 400 11px var(--font-mono); color: var(--text-subtle); text-align: right; }
 .review-cats .d.up { color: var(--accent); }
@@ -147,8 +150,8 @@ body.planning .today-views { visibility: hidden; }
 @media (max-width: 560px) {
   .review-tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   /* narrow: the done hours stay, the change since the stretch before goes */
-  .review-cats li, .review-cats.no-delta li { grid-template-columns: 8px 64px minmax(0, 1fr) 64px; }
-  .review-cats .v span, .review-cats .d { display: none; }
+  .review-cats, .review-cats.no-delta { grid-template-columns: 8px auto minmax(0, 1fr) auto; }
+  .review-cats :is(.vp, .d) { display: none; }
 }
 
 /* a day in review: what it left undone, and the switch for the morning card */

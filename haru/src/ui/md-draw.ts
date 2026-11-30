@@ -87,13 +87,17 @@ const fav = (url: string) => `<span class="md-fav" contenteditable="false" data-
 const COLOR_RE = TEXT_COLORS.join('|');
 /** Inline marks, keeping every character (the marks show only on the line being edited). */
 function inline(src: string): string {
-  const re = new RegExp(String.raw`(@\[[^\]]+\]\(user:[\w-]+\))|(\`[^\`]+\`)|(\*\*[^*]+\*\*)|(~~[^~]+~~)|(\*[^*\s][^*]*\*)|(\[[^\]]+\]\([^)\s]+\))|(https?:\/\/[^\s<>]*[^\s<>.,;:!?)\]'"])|(==[^=]+==)|(\{(?:${COLOR_RE})\}.+?\{\/\})`, 'g');
+  const re = new RegExp(String.raw`(@\[[^\]]+\]\(user:[\w-]+\))|(\`[^\`]+\`)|(\*\*[^*]+\*\*)|(~~[^~]+~~)|(\*[^*\s][^*]*\*)|(\[[^\]]+\]\([^)\s]+\))|(https?:\/\/[^\s<>]*[^\s<>.,;:!?)\]'"])|(==[^=]+==)|(\{(?:${COLOR_RE})\}.+?\{\/\})|(__[^_]+__)|((?<![\w_])_[^_\s][^_]*_(?![\w_]))|((?<![~\w])~[^~\s][^~]*~(?![~\w]))`, 'g');
   let out = '';
   let at = 0;
   for (let m = re.exec(src); m; m = re.exec(src)) {
     out += esc(src.slice(at, m.index));
     const t = m[0];
-    if (m[8]) out += `<mark class="md-hl">${mk('==')}${inline(t.slice(2, -2))}${mk('==')}</mark>`;
+    // Notion's other marks: __bold__, _italic_, ~strike~
+    if (m[10]) out += `<strong>${mk('__')}${esc(t.slice(2, -2))}${mk('__')}</strong>`;
+    else if (m[11]) out += `<em>${mk('_')}${esc(t.slice(1, -1))}${mk('_')}</em>`;
+    else if (m[12]) out += `<del>${mk('~')}${esc(t.slice(1, -1))}${mk('~')}</del>`;
+    else if (m[8]) out += `<mark class="md-hl">${mk('==')}${inline(t.slice(2, -2))}${mk('==')}</mark>`;
     else if (m[9]) {
       // a coloured run: {red}words{/}
       const [, name, body] = /^\{(\w+)\}(.+)\{\/\}$/.exec(t)!;

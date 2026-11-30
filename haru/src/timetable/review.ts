@@ -241,12 +241,12 @@ export async function openReview(date = dayOf(), range: Range = savedRange()): P
     li.style.setProperty('--c', `var(--cat-${c})`);
     const { planned, done } = cur.cats[c];
     const move = prev ? done - prev.cats[c].done : 0;
-    li.innerHTML = '<span class="dot"></span><span class="n"></span><span class="review-bar"><span class="plan"></span><span class="done"></span></span><span class="v"><b></b><span></span></span><span class="d"></span>';
+    li.innerHTML = '<span class="dot"></span><span class="n"></span><span class="review-bar"><span class="plan"></span><span class="done"></span></span><b class="v"></b><span class="vp"></span><span class="d"></span>';
     li.querySelector('.n')!.textContent = CATEGORIES[c];
     (li.querySelector('.plan') as HTMLElement).style.width = `${(planned / max) * 100}%`;
     (li.querySelector('.done') as HTMLElement).style.width = `${(done / max) * 100}%`;
-    li.querySelector('.v b')!.textContent = amount(done);
-    li.querySelector('.v span')!.textContent = ` / ${amount(planned)}`;
+    li.querySelector('.v')!.textContent = amount(done);
+    li.querySelector('.vp')!.textContent = `/ ${amount(planned)}`;
     li.title = `${CATEGORIES[c]} · ${formatDuration(done)} done of ${formatDuration(planned)} planned${planned ? ` (${Math.round((done / planned) * 100)}%)` : ''}`;
     const d = li.querySelector<HTMLElement>('.d')!;
     d.textContent = prev?.days && move ? `${move > 0 ? '+' : '−'}${formatDuration(Math.abs(move))}` : '';
