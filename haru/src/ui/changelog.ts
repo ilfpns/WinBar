@@ -17,6 +17,13 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.30',
+    date: '2026-11-30',
+    items: [
+      'Liquid 테마에서 확인 창·돌아보기·Brief 카드 뒤에 네모난 틀이 겹쳐 보이던 것을 고쳤어요. 유리 효과는 둥근 카드에만 들어가요',
+    ],
+  },
+  {
     version: '2.29',
     date: '2026-11-30',
     items: [

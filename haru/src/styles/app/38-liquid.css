@@ -13,7 +13,9 @@
   box-shadow: var(--glass-shine), 0 24px 60px -16px rgba(0, 0, 0, 0.8);
 }
 /* the settings and other dialogs: a big sheet of glass over a dimmed, blurred page */
-[data-theme="liquid"] dialog { background: linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(22, 22, 24, 0.6)); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shine), 0 40px 100px -20px rgba(0, 0, 0, 0.7); }
+/* a dialog that is its own panel takes the glass; Haru's small dialogs (.modal) are a clear frame around a rounded
+   card, and the card takes it instead (on the frame it showed as a square box around the card) */
+[data-theme="liquid"] dialog:not(.modal), [data-theme="liquid"] .modal .modal-card { background: linear-gradient(180deg, rgba(0, 0, 0, 0.9), rgba(22, 22, 24, 0.6)); -webkit-backdrop-filter: blur(40px) saturate(180%); backdrop-filter: blur(40px) saturate(180%); border: 1px solid var(--glass-edge); box-shadow: var(--glass-shine), 0 40px 100px -20px rgba(0, 0, 0, 0.7); }
 [data-theme="liquid"] dialog::backdrop { background: rgba(0, 0, 0, 0.4); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
 
 /* the Glass setting still sets how clear the sheets are */
