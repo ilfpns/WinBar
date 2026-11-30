@@ -39,3 +39,14 @@ img, svg, a { -webkit-user-drag: none; }
     animation: ic-draw .6s var(--ease-out) both; animation-delay: calc(var(--n, 0) * 70ms);
   }
 }
+
+/* the News page's frame, and values other pages share with it (the rest of News' look comes with its code: 07-news.css) */
+.news-view {
+  position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 14px;
+  padding: 28px 56px 24px; max-width: 1240px; margin: 0 auto;
+}
+@media (min-width: 1001px) {
+  body.left-open { --shift-l: calc(var(--panel-left-w) + 2 * var(--panel-inset)); }
+  body.right-open { --shift-r: calc(var(--panel-right-w) + 2 * var(--panel-inset)); }
+}
+:root { --widget: rgb(var(--shade) / 0.42); --widget-edge: rgb(var(--ink) / 0.055); --widget-r: 22px; }

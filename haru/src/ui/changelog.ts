@@ -17,6 +17,17 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.20',
+    date: '2026-11-30',
+    items: [
+      '가볍게: 켜 두고 손대지 않으면 CPU 사용이 1.67% → 0.09%로 줄었어요(30초 뒤 다이얼 가운데 점이 쉬고, 같은 화면을 다시 그리지 않아요)',
+      '시작이 빨라졌어요: 오늘 화면을 먼저 그리고 나머지 페이지는 그다음에 만들어요(시작 때 멈칫하던 긴 작업 0회)',
+      'News·Words·Library·Dot board는 처음 열 때 불러와요. 시작할 때 받는 코드와 화면 요소가 줄었어요(JS 612→497kB, 요소 8,205→4,500개)',
+      '긴 글에서 타이핑이 가벼워졌어요: 바뀐 줄만 다시 그려요(3,000줄에서 Enter 지연 121ms → 40ms)',
+      '레일의 현재 페이지 빛, 진행 중 모래시계 같은 장식은 몇 번 움직이고 멈춰요',
+    ],
+  },
+  {
     version: '2.19',
     date: '2026-11-30',
     items: [
@@ -1158,7 +1169,12 @@ export function mountChangelog(): void {
   const unread = at < 0 ? CHANGELOG.length : at;
   // written in Korean already: the i18n pass leaves it alone
   list.dataset.noI18n = '';
-  list.replaceChildren(...CHANGELOG.map((r, k) => {
+  // the notes (well over a thousand elements by now) are built the first time they are looked at or searched
+  let filled = false;
+  const fill = () => {
+    if (filled) return;
+    filled = true;
+    list.replaceChildren(...CHANGELOG.map((r, k) => {
     const art = document.createElement('article');
     art.className = 'cl-release';
     const head = document.createElement('div');
@@ -1185,13 +1201,16 @@ export function mountChangelog(): void {
     }
     art.append(head, ul);
     return art;
-  }));
+    }));
+  };
+  document.getElementById('set-search')?.addEventListener('input', fill, { once: true });
   announceUpdate(nav);
   nav.classList.toggle('has-new', unread > 0);
   if (unread) nav.setAttribute('aria-label', `What’s new · ${unread} unread`);
   // once the page is opened, everything on it counts as read (the marks stay until next time)
   new MutationObserver(() => {
     if (page.hidden) return;
+    fill();
     markSeen();
     nav.classList.remove('has-new');
   }).observe(page, { attributes: true, attributeFilter: ['hidden'] });

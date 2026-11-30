@@ -229,11 +229,11 @@ input.time-field.bad { border-color: var(--danger); animation: tf-shake .3s var(
 #list .check[data-status="yet"] { border-style: dashed; border-color: var(--text-subtle); color: var(--text-subtle); }
 #list .check[data-status="yet"] .ic { width: 13px; height: 13px; stroke-width: 2.2; opacity: .9; }
 #list .check[data-status="doing"] { border-color: var(--status-doing); background: color-mix(in srgb, var(--status-doing) 16%, transparent); color: var(--status-doing); }
-#list .check[data-status="doing"] .ic { width: 13px; height: 13px; stroke-width: 2.2; animation: hourglass-tip 2.4s var(--ease-out) infinite; }
+#list .check[data-status="doing"] .ic { width: 13px; height: 13px; stroke-width: 2.2; animation: hourglass-tip 2.4s var(--ease-out) 3; }
 @keyframes hourglass-tip { 0%, 70% { transform: none; } 85%, 100% { transform: rotate(180deg); } }
 /* a status just changed from the list: the box springs, then its icon plays (hourglass turns over, ring winds round) */
 #list .check.just[data-status="doing"], #list .check.just[data-status="yet"] { animation: done-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
-#list .check.just[data-status="doing"] .ic { animation: st-flip .55s cubic-bezier(.3, 1.4, .5, 1), hourglass-tip 2.4s var(--ease-out) .55s infinite; }
+#list .check.just[data-status="doing"] .ic { animation: st-flip .55s cubic-bezier(.3, 1.4, .5, 1), hourglass-tip 2.4s var(--ease-out) .55s 3; }
 #list .check.just[data-status="yet"] .ic { animation: st-spin .5s var(--ease-out); }
 #list .doing .t { color: var(--status-doing); }
 @media (prefers-reduced-motion: reduce) { #list .check[data-status="doing"] .ic, #list .check.just, #list .check.just .ic { animation: none; } }

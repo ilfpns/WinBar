@@ -12,7 +12,8 @@
 .rail-btn[aria-current="page"]::after {
   content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; pointer-events: none;
   background: radial-gradient(circle at 50% 55%, color-mix(in srgb, var(--accent) 34%, transparent), transparent 70%);
-  animation: rail-breathe 3.2s ease-in-out infinite;
+  /* a few breaths on arriving, then it rests lit (nothing keeps redrawing while the page sits there) */
+  opacity: .7; animation: rail-breathe 3.2s ease-in-out 3;
 }
 .rail-btn[aria-current="page"] { isolation: isolate; color: color-mix(in srgb, var(--accent) 45%, var(--text-strong)); }
 @keyframes rail-breathe { 0%, 100% { opacity: .35; transform: scale(.86); } 50% { opacity: 1; transform: scale(1.06); } }

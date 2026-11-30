@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.20** (2026-11-30) — 성능: 유휴 CPU 1.67→0.09%(점 무늬 12fps·20초 뒤 정지, 같은 값이면 안 깨움, 무한 애니메이션 제한), Today 외 초기화는 첫 화면 뒤(`requestIdleCallback`), News·Words·Library·Dot board 지연 로딩(JS·CSS 분리), 변경 기록은 열 때 생성, 편집기는 바뀐 구간만 다시 그림 + 줄 그리기 캐시
 - **v2.19** (2026-11-30) — 노션 입력 문법(`[]`·`>`·`"` + 스페이스 → 할 일·토글·인용, `~취소~`·`_기울임_`·`__굵게__`), / 메뉴 Text와 노션 이름, 돌아보기 카테고리 숫자 열 정렬(subgrid)
 - **v2.18** (2026-11-30) — ⌘K 전체 검색(`palette.ts`), 하루 돌아보기(리뷰 Day 범위·아침 자동), 토글 블록(`▸`/`▾`), 서식 유지 붙여넣기(`md-paste.ts`), 빈 화면 안내(다이얼·목록·Journal), Journal 투어가 입력을 가로채지 않게, 설정 창 반응형·아이콘 버튼 정렬, 목록 등장 애니메이션, 안 쓰는 `page-drag.ts` 삭제
 - **v2.17** (2026-11-29) — Shift+Enter로 이어진 줄(일반 글·목록 항목)을 첫 줄과 한 블록으로(`blockStart`·`blockRange`): 끌기·이동·복제·삭제, 손잡이·강조도 문단 단위, 놓을 자리는 블록 사이만

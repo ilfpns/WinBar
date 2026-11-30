@@ -289,6 +289,6 @@ export function mountBrief(): void {
   };
   setTimeout(check, 3200);
   // also later: after a tour or the weekly review, on coming back to Today, or when the new day begins
-  setInterval(check, 5000);
+  setInterval(check, 30_000);
   onView((v) => v === 'today' && setTimeout(check, 800));
 }

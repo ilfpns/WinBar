@@ -1,3 +1,4 @@
+import '../styles/app/07-news.css';
 import { createGlobe, type GeoPoint, type LandDot, type Marker } from './globe';
 import { currentView, onView } from '../ui/router';
 import { toggleDrawer } from '../timetable/state';

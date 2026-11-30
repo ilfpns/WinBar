@@ -1,14 +1,8 @@
-/* ---------- news: the dot globe */
-.news-view {
-  position: fixed; inset: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; row-gap: 14px;
-  padding: 28px 56px 24px; max-width: 1240px; margin: 0 auto;
-}
+/* ---------- news: the dot globe (loaded with the News page; its frame and the shared values are in 01-base.css) */
 .globe-wrap { position: relative; display: grid; place-items: center; min-height: 0; }
 /* open drawers nudge the globe toward the free space (transform only, like the dial) */
 .globe-wrap { transition: transform var(--drawer-dur) var(--drawer-ease); }
 @media (min-width: 1001px) {
-  body.left-open { --shift-l: calc(var(--panel-left-w) + 2 * var(--panel-inset)); }
-  body.right-open { --shift-r: calc(var(--panel-right-w) + 2 * var(--panel-inset)); }
   .news-view:is(.current, .leaving) .globe-wrap { transform: translate3d(calc((var(--shift-l, 0px) - var(--shift-r, 0px)) / 2), 0, 0); }
   /* the attendance bar keeps to the room between open drawers, like the globe */
   .news-view:is(.current, .leaving) .attend {
@@ -98,7 +92,6 @@ body.switching .globe-wrap, body.switching .attend, body.resizing .attend { tran
 .news-empty { padding: 16px 10px; color: var(--text-subtle); font-size: 13px; }
 
 /* the news drawer as widgets: this week, the filters, and every headline are their own rounded cards */
-:root { --widget: rgb(var(--shade) / 0.42); --widget-edge: rgb(var(--ink) / 0.055); --widget-r: 22px; }
 .news-week, .news-filters {
   padding: 14px; border: 1px solid var(--widget-edge); border-radius: var(--widget-r); background: var(--widget);
   box-shadow: inset 0 1px 0 rgb(var(--ink) / 0.04);

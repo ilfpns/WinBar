@@ -19,6 +19,26 @@ export type { EditorCommand } from './md-menu';
  * re-rendered mid-syllable; undo and redo are its own (re-rendering would break the browser's).
  */
 
+/**
+ * A line's drawing depends only on its text, whether it sits in a code block, and whether the line after it is a
+ * table's separator (which makes it a header row): drawn once and kept, so typing on a long page parses only the
+ * line being typed into. Shared by every editor; emptied when it grows past a few thousand lines.
+ */
+const drawn = new Map<string, ReturnType<typeof line>>();
+function drawLine(src: string, fence: boolean, next?: string): ReturnType<typeof line> {
+  const key = `${fence ? 1 : 0}${next !== undefined && isSep(next) ? 1 : 0}${src}`;
+  let d = drawn.get(key);
+  if (!d) {
+    d = line(src, fence, next);
+    // (a bare link's label can still change, once its page title comes in: drawn fresh each time)
+    if (!src.includes('http')) {
+      if (drawn.size > 4000) drawn.clear();
+      drawn.set(key, d);
+    }
+  }
+  return d;
+}
+
 export class MdEditor extends HTMLElement {
   /**
    * Where a photo line's picture comes from (null: not here, or not yet). A click on a photo, or its copy /
@@ -175,7 +195,7 @@ export class MdEditor extends HTMLElement {
     const lines = text.split('\n');
     let fence = false;
     const want = lines.map((l, i) => {
-      const d = line(l, fence, lines[i + 1]);
+      const d = drawLine(l, fence, lines[i + 1]);
       if (/^\s*```/.test(l)) fence = !fence;
       return { ...d, src: l };
     });
@@ -216,10 +236,20 @@ export class MdEditor extends HTMLElement {
       if (kindOf(want[i - 1]?.src) === k) w.cls += ' co-up';
       if (kindOf(want[i + 1]?.src) === k) w.cls += ' co-down';
     });
+    // only the run of lines that changed is drawn again: the lines before it and after it that still match stay as
+    // they are (a new line near the top of a long page doesn't redraw everything under it)
     const kids = [...this.childNodes];
-    want.forEach((w, i) => {
-      const cur = kids[i];
-      if (cur instanceof HTMLElement && cur.tagName === 'DIV' && cur.dataset.src === w.src && cur.dataset.cls === w.cls && unZW(cur.textContent) === w.src) return;
+    const same = (cur: ChildNode | undefined, w: (typeof want)[number]) =>
+      cur instanceof HTMLElement && cur.tagName === 'DIV' && cur.dataset.src === w.src && cur.dataset.cls === w.cls && unZW(cur.textContent) === w.src;
+    let head = 0;
+    while (head < want.length && head < kids.length && same(kids[head], want[head]!)) head++;
+    let tail = 0;
+    while (tail < want.length - head && tail < kids.length - head && same(kids[kids.length - 1 - tail], want[want.length - 1 - tail]!)) tail++;
+    const old = kids.slice(head, kids.length - tail);
+    const after = kids[kids.length - tail] ?? null;
+    want.slice(head, want.length - tail).forEach((w, k) => {
+      const cur = old[k];
+      if (same(cur, w)) return;
       const div = document.createElement('div');
       div.className = w.cls;
       div.dataset.cls = w.cls;
@@ -231,9 +261,9 @@ export class MdEditor extends HTMLElement {
       // a line coming out of a toggle just opened slides in (typing in it later doesn't)
       if (cur instanceof HTMLElement && cur.dataset.cls?.includes(' folded') && !w.cls.includes(' folded')) div.classList.add('unfold');
       if (cur) cur.replaceWith(div);
-      else this.append(div);
+      else this.insertBefore(div, after);
     });
-    for (const extra of kids.slice(want.length)) extra.remove();
+    for (const extra of old.slice(want.length - tail - head)) extra.remove();
     this.layoutColumns(lines);
     this.refreshImages();
     this.classList.toggle('empty', !text);

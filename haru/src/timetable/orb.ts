@@ -18,6 +18,10 @@ export const ORB_SPAN = 280; // the canvas covers this many dial units, centred 
 const BREATH_MS = 3600;
 const FX_MS = 1150;
 const SPREAD_MS = 700;
+/** Between two frames of the idle breathing (≈ 12 fps: a slow 3.6 s breath needs no more). */
+const IDLE_MS = 80;
+/** No pointer or key for this long: the breathing eases to a stop and the canvas is left alone. */
+const REST_MS = 20_000;
 
 type RGB = [number, number, number];
 
@@ -148,8 +152,13 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     return rgb;
   };
   // a new theme: the same names mean new colours
-  new MutationObserver(() => known.clear()).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
-  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => known.clear());
+  // (and the colours handed in last time are worked out again: doneSig / focusSig)
+  const newColours = () => {
+    known.clear();
+    doneSig = focusSig = sliceSig = '';
+  };
+  new MutationObserver(newColours).observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme', 'class'] });
+  matchMedia('(prefers-color-scheme: dark)').addEventListener('change', newColours);
   let restRgb = rgbOf('var(--line-strong)');
 
   const dots: Dot[] = [];
@@ -196,10 +205,32 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
   let painted = false;
   // the loop runs only while the dial is in sight; anything that changes what it shows wakes it
   let running = false;
-  let lastDraw = 0;
   let poked = performance.now();
+  let idleTimer = 0;
+  /** What setDone and focus were last given (the same again changes nothing). */
+  let doneSig = '';
+  let focusSig = '';
+  let sliceSig = '';
+  /** How much the dots breathe now (0…1), and when someone last moved or typed. */
+  let breathAmt = 1;
+  let lastInput = performance.now();
+  // someone back at the page: the breathing comes back (without the full-rate frames a real change gets)
+  const stir = () => {
+    lastInput = performance.now();
+    if (running || !shown() || lessMotion()) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  };
+  for (const t of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(t, stir, { passive: true, capture: true });
   function wake(): void {
     poked = performance.now();
+    // asleep between two slow frames: the next one comes now
+    if (idleTimer) {
+      clearTimeout(idleTimer);
+      idleTimer = 0;
+      if (running) return void requestAnimationFrame(frame);
+    }
     if (running) return;
     running = true;
     last = performance.now();
@@ -219,6 +250,7 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     if (!document.hidden && shown()) wake();
   });
   function frame(now: number): void {
+    idleTimer = 0;
     const dt = Math.min(64, now - last);
     last = now;
     // off screen, sliding with its page (the last frame is held), or under one of Today's charts: the loop
@@ -227,16 +259,12 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
       running = false;
       return;
     }
-    // nothing being touched or played, and the last change has settled: the slow breathing needs only half the
-    // frames (the dial costs half as much while it just sits there)
-    if (painted && !pointer && !effects.length && now - poked > 700 && now - lastDraw < 30) {
-      requestAnimationFrame(frame);
-      return;
-    }
-    lastDraw = now;
+
     // frame-rate independent easing toward targets (≈ a quarter-second transition)
     const ease = 1 - Math.exp(-dt / 90);
-    const breathing = !lessMotion();
+    // breathing while someone is around; left alone, it fades out over a breath and the loop ends
+    const breathing = !lessMotion() && now - lastInput < REST_MS;
+    breathAmt += ((breathing ? 1 : 0) - breathAmt) * Math.min(1, dt / 900);
 
     // strongest active effect per dot for this frame
     const fx = new Map<Dot, { scale: number; push: number; tint: number; rgb: RGB; env: number }>();
@@ -276,7 +304,7 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
       dot.swell += (0.35 * k * k - dot.swell) * Math.min(1, ease * 1.6);
 
       const effect = fx.get(dot);
-      const idle = breathing ? 1 - 0.4 * (0.5 - 0.5 * Math.cos(((now + dot.phase) / BREATH_MS) * Math.PI * 2)) : 1;
+      const idle = breathAmt > 0.005 ? 1 - 0.4 * breathAmt * (0.5 - 0.5 * Math.cos(((now + dot.phase) / BREATH_MS) * Math.PI * 2)) : 1;
       const breath = effect ? idle + (1 - idle) * effect.env : idle;
       const r = dot.base * breath * (1 + dot.swell + 0.45 * trail * trail) * (effect?.scale ?? 1);
       // radial push: dots ride outward (or sink inward) along their spoke from the centre
@@ -290,17 +318,24 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     }
     painted = true;
     // nothing breathing, touched or playing, and everything settled: the picture is final until something wakes it
-    if (!breathing && !pointer && !effects.length && now - poked > 700) {
+    if (!breathing && breathAmt <= 0.005 && !pointer && !effects.length && now - poked > 700) {
       running = false;
       return;
     }
-    requestAnimationFrame(frame);
+    // nothing being touched or played, and the last change has settled: the slow breathing is drawn about 12 times
+    // a second, from a timer — the page sleeps between frames instead of waking for every screen refresh
+    if (!pointer && !effects.length && now - poked > 700) idleTimer = window.setTimeout(() => requestAnimationFrame(frame), IDLE_MS);
+    else requestAnimationFrame(frame);
   }
   onMotion(wake);
   wake();
 
   return {
     setDone(ranges) {
+      // the same as last time (a periodic redraw of the dial): nothing to wake for
+      const sig = JSON.stringify(ranges);
+      if (sig === doneSig) return;
+      doneSig = sig;
       wake();
       restRgb = rgbOf('var(--line-strong)');
       const colors = new Map(ranges.map((r) => [r, rgbOf(r.color)]));
@@ -311,6 +346,9 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     },
 
     focus(ranges) {
+      const sig = JSON.stringify(ranges ?? null);
+      if (sig === focusSig) return;
+      focusSig = sig;
       wake();
       focused = !!ranges?.length;
       const colors = new Map((ranges ?? []).map((r) => [r, rgbOf(r.color)]));
@@ -326,6 +364,10 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     },
 
     setSlices(ranges, now) {
+      // no slices before and none now, or the same ones within the same minute: nothing to wake for
+      const sig = ranges ? `${Math.floor(now)}${JSON.stringify(ranges)}` : '';
+      if (sig === sliceSig) return;
+      sliceSig = sig;
       wake();
       slices = !!ranges;
       sliceNow = now;
