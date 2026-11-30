@@ -149,13 +149,25 @@
 .set-reset { display: flex; flex: none; align-items: center; gap: 12px; }
 .set-reset .time-field { width: 104px; height: 32px; }
 .set-reset .time-field:disabled { opacity: .45; cursor: default; }
+/* the open page never grows past its column: a wide row of choices wraps or scrolls instead */
+.set-page, .set-card { grid-template-columns: minmax(0, 1fr); }
+.set-row > .set-seg { min-width: 0; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
+.set-row > .set-seg::-webkit-scrollbar { display: none; }
+/* narrow windows (a tablet, half a screen): the choices go under their label */
+@media (max-width: 960px) {
+  .settings { grid-template-columns: 210px minmax(0, 1fr); }
+  .set-main { padding: 26px 22px 22px; }
+  .set-row { flex-wrap: wrap; row-gap: 10px; }
+  .set-row > .set-label { flex: 1 1 220px; }
+}
 @media (max-width: 720px) {
   /* phones: the sidebar becomes a strip of pages on top */
   .settings { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); height: calc(100svh - 24px); }
   .set-side { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 6px; padding: 12px; border-right: 0; border-bottom: 1px solid var(--glass-edge); overflow: visible; }
   .set-brand { flex: 1 1 100%; padding-bottom: 8px; margin-bottom: 2px; }
   .set-search { flex: 1 1 100%; }
-  .set-nav { display: flex; gap: 4px; overflow-x: auto; flex: 1 1 100%; }
+  .set-nav { display: flex; gap: 4px; overflow-x: auto; flex: 1 1 100%; scrollbar-width: none; scroll-snap-type: x proximity; }
+  .set-nav::-webkit-scrollbar { display: none; }
   .set-nav button { flex: none; height: 34px; }
   .set-nav button[aria-current="true"]::after { display: none; }
   .set-group, .set-promo, .set-me { display: none; }

@@ -1,7 +1,8 @@
 import { icon } from './icons';
 import { IMG_LINE, imageLine } from './markdown';
-import { CALLOUT_ICON, COL_END, COL_START, NL, type TextColor, ZW, blockOf, contLine, isHiddenMark, isRow, isSep, line, pipesOf, unZW } from './md-draw';
+import { CALLOUT_ICON, COL_END, COL_START, NL, TOGGLE, type TextColor, ZW, blockOf, contLine, isHiddenMark, isRow, isSep, line, pipesOf, unZW } from './md-draw';
 import { BLOCKS, type EditorCommand, MARKER, type MenuItem, SlashMenu } from './md-menu';
+import { htmlToMarkdown } from './md-paste';
 import { BlockGutter, FormatBar, type Format, type TurnInto } from './md-blocks';
 
 export type { EditorCommand } from './md-menu';
@@ -190,6 +191,23 @@ export class MdEditor extends HTMLElement {
       const prev = want[i - 1];
       if (want[i]!.cls === 'md-l' && w.src && prev && /\S {2}$/.test(prev.src) && /^md-l( cont cont-p)?$/.test(prev.cls)) want[i]!.cls = 'md-l cont cont-p';
     });
+    // a toggle holds the lines indented under it (up to a blank line or one as shallow as it): plain ones line up
+    // with its title, and all of them are folded away while it is closed (nested toggles alike)
+    const open: { depth: number; open: boolean }[] = [];
+    want.forEach((w, i) => {
+      const d = MdEditor.depth(w.src);
+      // a blank line ends it, unless it is indented inside (a new line there, not typed into yet)
+      if (!w.src.trim() && (!open.length || d <= open.at(-1)!.depth)) return void (open.length = 0);
+      while (open.length && d <= open.at(-1)!.depth) open.pop();
+      if (open.length) {
+        if (w.cls === 'md-l') {
+          const lead = /^\s*/.exec(w.src)![0];
+          want[i] = { cls: 'md-l tg-text', html: `<span class="mk mk-ind">${lead}</span>${line(w.src.slice(lead.length), false).html}`, mark: lead.length, indent: open.length, src: w.src };
+        }
+        want[i]!.cls += ` tg-child${open.some((o) => !o.open) ? ' folded' : ''}`;
+      }
+      if (/\btoggle\b/.test(want[i]!.cls)) open.push({ depth: d, open: want[i]!.cls.includes(' open') });
+    });
     // a run of callout lines of one kind is one box: mark which lines carry on from the one above or below
     const kindOf = (src?: string) => (src === undefined ? null : /^\s*> ?\[!(\w+)\]/.exec(src)?.[1]?.toLowerCase() ?? null);
     want.forEach((w, i) => {
@@ -210,6 +228,8 @@ export class MdEditor extends HTMLElement {
       if (w.indent) div.style.setProperty('--ind', String(w.indent));
       // an empty item still needs a line box, and a place after its hidden mark, to hold the caret
       div.innerHTML = w.html + (w.mark && w.mark === w.src.length && !/\b(hr|img)\b/.test(w.cls) ? ZW : '');
+      // a line coming out of a toggle just opened slides in (typing in it later doesn't)
+      if (cur instanceof HTMLElement && cur.dataset.cls?.includes(' folded') && !w.cls.includes(' folded')) div.classList.add('unfold');
       if (cur) cur.replaceWith(div);
       else this.append(div);
     });
@@ -485,11 +505,24 @@ export class MdEditor extends HTMLElement {
     this.placeCaret(from + s.length);
     this.dispatchEvent(new Event('input', { bubbles: true }));
   }
+  /** ⌘⇧V was pressed: the paste that follows is the plain text. */
+  private plainPaste = false;
   private onPaste(e: ClipboardEvent): void {
-    // plain text only; an image paste is the page's business (it may have taken it already)
-    const t = e.clipboardData?.getData('text/plain') ?? '';
+    // an image paste is the page's business (it may have taken it already)
+    const t = (e.clipboardData?.getData('text/plain') ?? '').replace(/\r\n?/g, '\n');
+    const html = e.clipboardData?.getData('text/html') ?? '';
     e.preventDefault();
-    if (t) this.insert(t.replace(/\r\n?/g, '\n'));
+    const plain = this.plainPaste;
+    this.plainPaste = false;
+    // a link pasted over chosen words links them
+    const [s0, s1] = this.range();
+    if (s0 !== s1 && /^https?:\/\/\S+$/.test(t.trim()) && !this.value.slice(s0, s1).includes(NL)) {
+      return this.insert(`[${this.value.slice(s0, s1)}](${t.trim()})`, s0, s1);
+    }
+    // from Notion, Docs or a web page: its headings, lists and formatting as Markdown (not inside code)
+    const md = plain || this.lineEl()?.matches('.code, .fence') ? null : htmlToMarkdown(html);
+    const text = md ?? t;
+    if (text) this.insert(text);
   }
   private lineAt(v: string, caret: number): { start: number; end: number; text: string } {
     const start = v.lastIndexOf('\n', caret - 1) + 1;
@@ -506,6 +539,7 @@ export class MdEditor extends HTMLElement {
       return;
     }
     if (e.isComposing || e.keyCode === 229) return;
+    if (mod && e.shiftKey && e.key.toLowerCase() === 'v') this.plainPaste = true;
     if (mod && this.shortcut(e)) {
       e.preventDefault();
       return;
@@ -639,6 +673,45 @@ ${newRow}${v.slice(end)}`);
       const c = this.selectionStart;
       if (c !== this.selectionEnd) return;
       const { start, text } = this.lineAt(v, c);
+      // a toggle: Enter on its title starts the first line inside it (opening it); an empty one drops its arrow.
+      // Inside it, Enter goes on at the same depth, and on an empty line steps back out of it.
+      const tg = TOGGLE.exec(text);
+      if (tg) {
+        e.preventDefault();
+        if (!tg[3]!.trim()) {
+          this.remember(v, c);
+          this.render(v.slice(0, start) + tg[1] + v.slice(start + text.length));
+          this.placeCaret(start + tg[1]!.length);
+          this.dispatchEvent(new Event('input', { bubbles: true }));
+          return;
+        }
+        const opened = tg[2]!.startsWith('▸') ? `${v.slice(0, start)}${tg[1]}▾ ${v.slice(start + tg[1]!.length + 2)}` : v;
+        // (▸ and ▾ are one character each: the caret stays where it was)
+        const at = c;
+        this.remember(v, c);
+        const nl = `\n${tg[1]}  `;
+        const end = this.lineAt(opened, at).end;
+        // mid-title: the rest of the title goes inside with the caret
+        const tail = opened.slice(at, end);
+        this.render(opened.slice(0, at) + nl + tail + opened.slice(end));
+        this.placeCaret(at + nl.length);
+        this.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+      if (this.lineEl()?.classList.contains('tg-text')) {
+        e.preventDefault();
+        const lead = /^\s*/.exec(text)![0];
+        if (!text.trim()) {
+          const out = lead.slice(0, Math.max(0, lead.length - 2));
+          this.remember(v, c);
+          this.render(v.slice(0, start) + out + v.slice(start + text.length));
+          this.placeCaret(start + out.length);
+          this.dispatchEvent(new Event('input', { bubbles: true }));
+          return;
+        }
+        this.insert(`\n${lead}`);
+        return;
+      }
       // on a line carried on inside an item: the next item
       if (this.lineEl()?.classList.contains('cont')) {
         const lines = v.split(NL);
@@ -762,6 +835,13 @@ ${newRow}${v.slice(end)}`);
         this.dispatchEvent(new Event('input', { bubbles: true }));
       }
       this.dispatchEvent(new CustomEvent('md-image', { bubbles: true, detail: { id: photo.dataset.ref, action } }));
+      return;
+    }
+    // a toggle's arrow folds it or opens it
+    const tg = t.closest('.mk-tg');
+    if (tg) {
+      const i = [...this.childNodes].indexOf(tg.parentElement!);
+      if (i >= 0) this.fold(i);
       return;
     }
     // a box ticks
@@ -951,6 +1031,15 @@ ${newRow}${v.slice(end)}`);
     const i = this.value.slice(0, this.range()[0]).split(NL).length - 1;
     return this.blockStart(this.value.split(NL), i);
   }
+  /** Opens toggle line `i`, or folds it away. */
+  fold(i: number): void {
+    const v = this.value;
+    const lines = v.split(NL);
+    const m = TOGGLE.exec(lines[i] ?? '');
+    if (!m) return;
+    lines[i] = `${m[1]}${m[2]!.startsWith('▾') ? '▸' : '▾'} ${m[3]}`;
+    this.commit(lines.join(NL), v, this.caret());
+  }
   /** Turns line `i` into another kind of block (its words kept). */
   turnInto(i: number, kind: TurnInto): void {
     const v = this.value;
@@ -960,7 +1049,7 @@ ${newRow}${v.slice(end)}`);
     const m = MARKER.exec(text)!;
     const words = text.slice(m[0].length);
     const indent = m[1] ?? '';
-    const prefix: Record<TurnInto, string> = { text: '', h1: '# ', h2: '## ', h3: '### ', ul: '- ', ol: '1. ', todo: '- [ ] ', quote: '| ', callout: '> [!note] ', code: '' };
+    const prefix: Record<TurnInto, string> = { text: '', h1: '# ', h2: '## ', h3: '### ', ul: '- ', ol: '1. ', todo: '- [ ] ', toggle: '▾ ', quote: '| ', callout: '> [!note] ', code: '' };
     if (kind === 'code') lines.splice(i, 1, '```', words, '```');
     else lines[i] = (kind.startsWith('h') ? '' : indent) + prefix[kind] + words;
     const startOf = lines.slice(0, i).join(NL).length + (i ? 1 : 0);

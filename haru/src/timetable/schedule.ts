@@ -2,6 +2,7 @@ import { formatDuration, hhmm, mod, nowMinutes, snap } from './time';
 import { type Block, STATUS_LABEL, STATUSES, contains, firstFreeSlot, labelOf, statusOf } from './model';
 import { cycleStatus, openDraft, select, state, subscribe, toggleSelected } from './state';
 import { setHover } from './hover';
+import { openReview } from './review';
 import { icon } from '../ui/icons';
 import { cheersFor, onCheers } from '../cloud/cheers';
 
@@ -114,7 +115,13 @@ export function mountSchedule(refs: ScheduleRefs): void {
     const doneMin = done.reduce((n, b) => n + b.dur, 0);
     // what the open tasks still need: a task going on now only its rest
     const left = shown.filter((b) => !b.done).reduce((n, b) => n + (contains(b, now) ? b.dur - mod(now - b.start) : b.dur), 0);
-    refs.sum.innerHTML = '<div class="sum-line"><strong></strong><span class="meta"></span></div><div class="sum-bar"><i></i></div>';
+    // built once, so the bar slides from the last share to the new one
+    if (!refs.sum.firstChild) {
+      refs.sum.innerHTML = '<div class="sum-line"><strong></strong><span class="meta"></span><button type="button" class="icon-btn sum-review" aria-label="Review the day" title="Review the day"></button></div><div class="sum-bar"><i></i></div>';
+      const btn = refs.sum.querySelector<HTMLButtonElement>('.sum-review')!;
+      btn.append(icon('chart-column'));
+      btn.addEventListener('click', () => void openReview(undefined, 'day'));
+    }
     refs.sum.querySelector('strong')!.textContent = `${done.length}/${shown.length} done`;
     refs.sum.querySelector('.meta')!.textContent = left ? `${formatDuration(Math.round(left))} left` : 'All done';
     refs.sum.querySelector<HTMLElement>('.sum-bar i')!.style.transform = `scaleX(${all ? doneMin / all : 0})`;
@@ -143,6 +150,7 @@ export function mountSchedule(refs: ScheduleRefs): void {
   // redrawing anyway would replay every done task's check animation at each keystroke
   let lastKey = '';
   let statusBefore = new Map<string, string>();
+  let listDrawn = false;
   function render(): void {
     const now = nowMinutes();
     const shown = visibleTasks();
@@ -152,6 +160,9 @@ export function mountSchedule(refs: ScheduleRefs): void {
     if (key === lastKey) return;
     lastKey = key;
     const wasStatus = statusBefore;
+    // a task that wasn't in the list a moment ago slides in (none on the first drawing: the list just appears)
+    const fresh = wasStatus.size > 0 || listDrawn;
+    listDrawn = true;
     statusBefore = new Map(shown.map((b) => [b.id, statusOf(b)]));
     refs.count.textContent = String(state.blocks.length);
     refs.add.disabled = !firstFreeSlot(state.blocks, 0);
@@ -168,6 +179,7 @@ export function mountSchedule(refs: ScheduleRefs): void {
       // the button plays only when the task's status has just changed (not on every redraw)
       const was = wasStatus.get(b.id);
       const just = was !== undefined && was !== status;
+      if (fresh && was === undefined) li.classList.add('enter');
       // the status button: not started (dashed) → in progress (hourglass) → done (check), a press each
       const check = document.createElement('button');
       check.type = 'button';
@@ -221,9 +233,17 @@ export function mountSchedule(refs: ScheduleRefs): void {
       if (gap) items.push(gap);
     });
     if (!shown.length && !d) {
+      // a day with nothing yet: what to do about it, right here
       const empty = document.createElement('li');
       empty.className = 'empty';
-      empty.textContent = 'Nothing planned yet';
+      empty.innerHTML = '<span class="empty-ic"></span><strong>Nothing planned yet</strong><span class="meta">Drag on the ring, or start here</span><span class="empty-acts"><button type="button" class="btn-accent btn-sm empty-new"></button><button type="button" class="btn-sm empty-tpl"></button></span>';
+      empty.querySelector('.empty-ic')!.append(icon('calendar-plus'));
+      const add = empty.querySelector<HTMLButtonElement>('.empty-new')!;
+      add.append(icon('plus'), 'Add a task');
+      add.addEventListener('click', () => refs.add.click());
+      const tpl = empty.querySelector<HTMLButtonElement>('.empty-tpl')!;
+      tpl.append(icon('layout-template'), 'From a template');
+      tpl.addEventListener('click', () => document.querySelector<HTMLButtonElement>('#panel-right [data-rtab="templates"]')?.click());
       items.push(empty);
     }
 

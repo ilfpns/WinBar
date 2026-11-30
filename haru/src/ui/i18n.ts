@@ -36,6 +36,16 @@ const KO: Record<string, string> = {
   'Nothing planned yet': '아직 계획이 없어요', 'Not planned yet': '아직 계획 없음',
   // the greeting on Today (ui/greeting.ts); the lines themselves stay in English
   'Name for the greeting': '인사에 쓸 이름', 'Used in the greeting on Today. Empty: your account’s first name.': 'Today 인사에 쓰여요. 비워 두면 계정 이름을 써요.',
+  // Journal with no pages (journal/journal-tree.ts)
+  'Pages and folders you make show up here': '만든 페이지와 폴더가 여기에 보여요', 'Write the first page': '첫 페이지 쓰기',
+  // search (ui/palette.ts)
+  'Search  ⌘K': '검색  ⌘K', 'Go to': '이동', Commands: '명령', Memos: '메모', 'Past days': '지난 날', 'New journal page': '새 일기 페이지',
+  'Review the week': '한 주 돌아보기', 'Theme: Dark': '테마: 다크', 'Theme: Light': '테마: 라이트', 'Theme: Neon': '테마: 네온', 'Theme: Liquid': '테마: 리퀴드', pick: '고르기', open: '열기', search: '검색',
+  // an empty day (timetable/schedule.ts)
+  'Drag on the ring, or start here': '링을 끌거나, 여기서 시작해요', 'Add a task': '할 일 추가', 'From a template': '템플릿으로 채우기',
+  // a day in review (timetable/review.ts)
+  'Review the day': '하루 돌아보기', 'Today so far': '오늘 지금까지', 'Show the day before each morning': '매일 아침 전날 돌아보기',
+  'vs day before': '전날 대비', 'Nothing on this day': '이날은 기록이 없어요', 'checked off': '완료', 'Kept': '연속', 'Left undone': '못 한 일',
   // task status (timetable/model.ts)
   Yet: '시작 전', 'In progress': '진행 중', Status: '상태',
   // who reacted to a chat message (chat/chat.ts)

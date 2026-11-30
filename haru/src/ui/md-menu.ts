@@ -8,6 +8,7 @@ export const BLOCKS: { id: string; label: string; hint: string; icon: IconName; 
   { id: 'ul', label: 'Bulleted list', hint: '-', icon: 'circle-dot', keys: 'bullet list ul 목록', prefix: '- ' },
   { id: 'ol', label: 'Numbered list', hint: '1.', icon: 'circle-dot', keys: 'numbered list ol 번호', prefix: '1. ' },
   { id: 'todo', label: 'To-do', hint: '[ ]', icon: 'circle-check', keys: 'todo task check 할일 체크', prefix: '- [ ] ' },
+  { id: 'toggle', label: 'Toggle', hint: '▾', icon: 'chevron-right', keys: 'toggle fold collapse details 토글 접기 펼치기', prefix: '▾ ' },
   { id: 'quote', label: 'Quote', hint: '|', icon: 'quote', keys: 'quote 인용 |', prefix: '| ' },
   { id: 'callout', label: 'Callout', hint: '[!]', icon: 'lightbulb', keys: 'callout note 콜아웃 강조 메모', prefix: '> [!note] ' },
   { id: 'tip', label: 'Tip callout', hint: '[!tip]', icon: 'sparkles', keys: 'callout tip 팁 콜아웃', prefix: '> [!tip] ' },
@@ -63,7 +64,7 @@ function faceOf(p: { name: string; photo: string | null }): HTMLElement {
   return el;
 }
 /** List markers a line can carry (stripped when a / block replaces them). */
-export const MARKER = /^(\s*)(#{1,6} |[-*] \[[ xX]\] |[-*+] |\d+\. |> ?\[!\w+\] ?|> |\| (?!.*\|\s*$))?/;
+export const MARKER = /^(\s*)(#{1,6} |[▸▾] |[-*] \[[ xX]\] |[-*+] |\d+\. |> ?\[!\w+\] ?|> |\| (?!.*\|\s*$))?/;
 
 /** The / or @ menu's box, under the caret of `anchor` (the editor): arrows move the pick, Enter or Tab runs it, Esc closes it. */
 export class SlashMenu {

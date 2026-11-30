@@ -255,9 +255,11 @@ input.time-field.bad { border-color: var(--danger); animation: tf-shake .3s var(
 /* ---------- the day at a glance, above the list: done of all, the time still to go, a bar of the done time */
 .day-sum { display: grid; gap: 8px; padding: 4px 8px 2px; }
 .day-sum[hidden], .panel-right[data-tab="templates"] .day-sum { display: none; }
-.sum-line { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.sum-line { display: flex; align-items: baseline; gap: 8px; }
 .sum-line strong { font: 500 13px/1 var(--font-sans); color: var(--text-strong); }
-.sum-line .meta { text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.sum-line .meta { text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; margin-left: auto; }
+.sum-line .sum-review { width: 24px; height: 24px; margin: -6px -6px -6px 0; align-self: center; }
+.sum-line .sum-review .ic { width: 14px; height: 14px; }
 .sum-bar { height: 4px; border-radius: 4px; overflow: hidden; background: rgb(var(--ink) / 0.07); }
 .sum-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transition: transform .5s var(--ease-out); }
 
@@ -281,4 +283,17 @@ input.time-field.bad { border-color: var(--danger); animation: tf-shake .3s var(
 .gap-add .ic { width: 12px; height: 12px; }
 .gap-add::after { content: ""; flex: 1; height: 0; margin-left: 4px; border-top: 1px dashed var(--line); }
 .gap-add:hover, .gap-add:focus-visible { opacity: 1; background: var(--surface-2); color: var(--text-strong); outline: none; }
-#list li.empty { display: block; padding: 18px 8px; text-align: center; font-size: 13px; color: var(--text-subtle); }
+#list li.empty { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 26px 12px 22px; text-align: center; font-size: 13px; color: var(--text-subtle); animation: empty-in .4s var(--ease-out) both; }
+#list li.empty .empty-ic { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 4px; border-radius: 12px; background: rgb(var(--ink) / .05); color: var(--text-muted); }
+#list li.empty .empty-ic .ic { width: 20px; height: 20px; }
+#list li.empty strong { font: 500 14px/1.3 var(--font-sans); color: var(--text-strong); }
+#list li.empty .meta { text-transform: none; letter-spacing: 0; }
+#list li.empty .empty-acts { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px; margin-top: 10px; }
+#list li.empty .empty-acts button { display: inline-flex; align-items: center; gap: 6px; }
+#list li.empty .empty-acts .ic { width: 14px; height: 14px; }
+@keyframes empty-in { from { opacity: 0; transform: translateY(6px); } }
+
+/* a task just added (or moved in from another device) slides into the list */
+#list li.enter { animation: row-in .32s var(--ease-out) both; }
+@keyframes row-in { from { opacity: 0; transform: translateY(-6px); } }
+@media (prefers-reduced-motion: reduce) { #list li.enter { animation: none; } }

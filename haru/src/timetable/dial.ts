@@ -69,6 +69,8 @@ export function mountDial(svg: SVGSVGElement): Dial {
   // ring's clip on the inner one, so the glow spills past the ring instead of being cut at it
   const gHalo = layer('halo').appendChild(svgEl('g', { class: 'halo-clip' }));
   const gBlocks = layer('blocks');
+  // an empty day: a stroke drawing itself from 9 to 10 o'clock and a line saying so (renderEmpty)
+  const gEmpty = layer('empty');
   const gCallouts = layer('callouts');
   // (named so a block's own `style` string in render() can't shadow it)
   let dialStyle: DialStyle = 'full';
@@ -139,6 +141,7 @@ export function mountDial(svg: SVGSVGElement): Dial {
       gBlocks.append(...seams(visibleBlocks(), () => true));
     }
 
+    renderEmpty();
     renderCallouts(visibleBlocks(), picked, now);
     renderReset();
     renderTip();
@@ -240,6 +243,25 @@ export function mountDial(svg: SVGSVGElement): Dial {
    * short (or left out) in a narrow slice can still be read. Only on the full dial: the slices view names
    * every task outside the ring already.
    */
+  /** Nothing on the ring yet: show how a task is made, on the ring itself (gone at the first press). */
+  let emptyShown = false;
+  function renderEmpty(): void {
+    const empty = !visibleBlocks().length && !state.drag && !state.draft;
+    if (empty === emptyShown) return;
+    emptyShown = empty;
+    if (!empty) return void gEmpty.replaceChildren();
+    const ko = lang() === 'ko';
+    // from the next half hour, for an hour; the words across the ring from it, clear of the hand
+    const from = Math.ceil(nowMinutes() / 30) * 30;
+    const [dx, dy] = pointAt(R_MID, from);
+    const [, ty] = pointAt(R_MID, from + DAY / 2);
+    gEmpty.replaceChildren(
+      svgEl('path', { class: 'empty-sweep', d: arcPath(from, 60, R_MID), pathLength: 100 }),
+      svgEl('circle', { class: 'empty-dot', cx: dx, cy: dy, r: 9 }),
+      centeredText('empty-hint', 0, Math.sign(ty || 1) * R_MID, ko ? '링을 끌어 할 일 만들기' : 'Drag on the ring to add a task'),
+    );
+  }
+
   function renderTip(): void {
     const b = hoverId && dialStyle === 'full' && !state.drag ? state.blocks.find((x) => x.id === hoverId) : undefined;
     if (!b) return void gTip.replaceChildren();

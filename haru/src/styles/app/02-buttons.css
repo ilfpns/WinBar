@@ -19,6 +19,9 @@
   transition: color var(--dur-fast) var(--ease-out), background-color var(--dur-fast) var(--ease-out);
 }
 .btn-text:hover { color: var(--text-strong); background: var(--surface-2); }
+/* with an icon: the icon centred on the words, a little apart */
+.btn-text:has(> .ic) { display: inline-flex; align-items: center; gap: 6px; }
+.btn-text > .ic { flex: none; width: 14px; height: 14px; }
 .btn-text.danger:hover { color: var(--danger); }
 .badge {
   display: inline-block; padding: 1px 6px; border: 1px solid rgb(var(--ink) / 0.1); border-radius: var(--radius-sm);

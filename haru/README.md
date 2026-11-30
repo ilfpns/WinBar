@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.18** (2026-11-30) — ⌘K 전체 검색(`palette.ts`), 하루 돌아보기(리뷰 Day 범위·아침 자동), 토글 블록(`▸`/`▾`), 서식 유지 붙여넣기(`md-paste.ts`), 빈 화면 안내(다이얼·목록·Journal), Journal 투어가 입력을 가로채지 않게, 설정 창 반응형·아이콘 버튼 정렬, 목록 등장 애니메이션, 안 쓰는 `page-drag.ts` 삭제
 - **v2.17** (2026-11-29) — Shift+Enter로 이어진 줄(일반 글·목록 항목)을 첫 줄과 한 블록으로(`blockStart`·`blockRange`): 끌기·이동·복제·삭제, 손잡이·강조도 문단 단위, 놓을 자리는 블록 사이만
 - **v2.16** (2026-11-29) — 블록 끌기 표시선이 남던 버그(창 전체에서 끝 처리), 밖에서 놓으면 취소, Shift+Enter 줄 간격 촘촘히(일반 글은 Markdown 줄바꿈: 끝 공백 두 칸), 읽기 화면도 Enter 줄은 조금 띄움
 - **v2.15** (2026-11-29) — Shift+Enter가 목록·할 일·번호 항목 안 줄바꿈(들여쓴 이어지는 줄, `contLine`), 이어진 줄에서 Enter는 다음 항목·Backspace는 합치기, 읽기 화면도 같은 항목

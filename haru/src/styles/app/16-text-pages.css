@@ -267,3 +267,12 @@ body.splitting-y { cursor: row-resize; }
 }
 /* (the page's will-change makes it the box fixed things measure from: let it go while the page is full) */
 body.j-full-open #journal { will-change: auto; transform: none !important; max-width: none; }
+
+/* Journal with no pages yet (journal/journal-tree.ts) */
+.jt-none { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 28px 12px; text-align: center; list-style: none; animation: empty-in .4s var(--ease-out) both; }
+.jt-none-ic { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: 4px; border-radius: 12px; background: rgb(var(--ink) / .05); color: var(--text-muted); }
+.jt-none-ic .ic { width: 20px; height: 20px; }
+.jt-none strong { font: 500 14px/1.3 var(--font-sans); color: var(--text-strong); }
+.jt-none .meta { text-transform: none; letter-spacing: 0; font-size: 12.5px; }
+.jt-none-new { display: inline-flex; align-items: center; gap: 6px; margin-top: 10px; }
+.jt-none-new .ic { width: 14px; height: 14px; }

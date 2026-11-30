@@ -49,3 +49,22 @@
 .md-view .md-cols { display: grid; grid-template-columns: repeat(var(--n, 2), minmax(0, 1fr)); gap: 28px; margin: 0 0 .7em; }
 .md-view .md-col > :last-child { margin-bottom: 0; }
 @media (max-width: 640px) { .md-view .md-cols { grid-template-columns: minmax(0, 1fr); gap: 12px; } }
+
+/* a toggle (▸ / ▾): its title opens and closes what is under it */
+.md-toggle { margin: .3em 0; }
+.md-toggle > summary {
+  display: flex; align-items: center; gap: .35em; list-style: none; cursor: pointer; font-weight: 500;
+  border-radius: 6px; padding: 1px 4px 1px 0; transition: background var(--dur-fast) var(--ease-out);
+}
+.md-toggle > summary::-webkit-details-marker { display: none; }
+.md-toggle > summary::before {
+  content: ""; flex: none; width: 1.2em; height: 1.2em; background: currentColor; opacity: .55;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l7 6-7 6z'/></svg>") center / 70% no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l7 6-7 6z'/></svg>") center / 70% no-repeat;
+  transition: transform var(--dur-fast) var(--ease-out);
+}
+.md-toggle > summary:hover { background: rgb(var(--ink) / .04); }
+.md-toggle[open] > summary::before { transform: rotate(90deg); }
+.md-toggle-body { padding-left: 1.5em; }
+.md-toggle[open] > .md-toggle-body { animation: tg-in .2s var(--ease-out) both; }
+@keyframes tg-in { from { opacity: 0; transform: translateY(-3px); } }

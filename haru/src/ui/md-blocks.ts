@@ -5,7 +5,7 @@ import type { MdEditor } from './md-editor';
 /** The inline formats the bar and the keys put on words. */
 export type Format = 'bold' | 'italic' | 'strike' | 'code' | 'hl' | 'link';
 /** The kinds of block a line can be turned into. */
-export type TurnInto = 'text' | 'h1' | 'h2' | 'h3' | 'ul' | 'ol' | 'todo' | 'quote' | 'callout' | 'code';
+export type TurnInto = 'text' | 'h1' | 'h2' | 'h3' | 'ul' | 'ol' | 'todo' | 'toggle' | 'quote' | 'callout' | 'code';
 
 const button = (ic: IconName, label: string, run: () => void, cls = '') => {
   const b = document.createElement('button');
@@ -270,6 +270,7 @@ export class BlockGutter {
       item('list', 'Bulleted list', turn('ul'), '⌘⌥5'),
       item('list-ordered', 'Numbered list', turn('ol'), '⌘⌥6'),
       item('lightbulb', 'Callout', turn('callout'), '⌘⌥7'),
+      item('chevron-right', 'Toggle', turn('toggle')),
       item('text-quote', 'Quote', turn('quote'), '⌘⌥8'),
       item('code', 'Code', turn('code'), '⌘⌥9'),
       head('Colour'),

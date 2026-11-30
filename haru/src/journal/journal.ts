@@ -422,6 +422,11 @@ export function mountJournal(body: HTMLElement): void {
     open(null);
     titleIn.focus();
   });
+  // a page picked in Search (ui/palette.ts)
+  addEventListener('haru:open-page', (e) => {
+    const id = (e as CustomEvent<string>).detail;
+    if (typeof id === 'string' && entries().some((x) => x.id === id)) open(id);
+  });
 
   /** Deletes a page (asks first); Undo brings it back. */
   async function removePage(id: string): Promise<void> {

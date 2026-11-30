@@ -48,6 +48,8 @@ function inline(text: string): string {
 }
 
 const COL_START = /^\s*:::\s*col\s*$/i;
+/** A toggle (md-draw has the same): `▾ title` open, `▸ title` folded, the lines indented under it inside. */
+const TOGGLE = /^(\s*)([▸▾] )(.*)$/;
 const COL_END = /^\s*:::\s*$/;
 
 /** `base`: where these lines start in the whole text (a column's lines are drawn on their own; its checkboxes still
@@ -161,6 +163,20 @@ export function renderMarkdown(src: string, imageUrl?: (id: string) => string | 
       const url = imageUrl?.(img[1]!);
       const w = imageWidth(line);
       if (url) out.push(`<figure class="md-img"><img src="${esc(url)}" alt=""${w ? ` style="width:${w}px"` : ''}></figure>`);
+      continue;
+    }
+    // a toggle: its title, and the lines indented under it inside (▸ folded, ▾ open)
+    const tg = TOGGLE.exec(line);
+    if (tg) {
+      flush();
+      const depth = tg[1]!.replace(/\t/g, '  ').length;
+      const body: string[] = [];
+      let j = i + 1;
+      while (j < lines.length && lines[j]!.trim() && lines[j]!.replace(/\t/g, '  ').search(/\S/) > depth) body.push(lines[j++]!);
+      const cut = Math.min(...body.map((l) => l.replace(/\t/g, '  ').search(/\S/)));
+      const inner = body.length ? renderMarkdown(body.map((l) => l.replace(/\t/g, '  ').slice(cut)).join('\n'), imageUrl, base + i + 1) : '';
+      out.push(`<details class="md-toggle"${tg[2]!.startsWith('▾') ? ' open' : ''}><summary>${inline(tg[3]!)}</summary><div class="md-toggle-body">${inner}</div></details>`);
+      i = j - 1;
       continue;
     }
     const h = line.match(/^(#{1,6})\s+(.*)$/);

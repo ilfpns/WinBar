@@ -150,3 +150,21 @@ body.planning .today-views { visibility: hidden; }
   .review-cats li, .review-cats.no-delta li { grid-template-columns: 8px 64px minmax(0, 1fr) 64px; }
   .review-cats .v span, .review-cats .d { display: none; }
 }
+
+/* a day in review: what it left undone, and the switch for the morning card */
+.review-left { list-style: none; margin: 0; padding: 0; display: grid; gap: 2px; }
+.review-left[hidden] { display: none; }
+.review-left li { display: grid; grid-template-columns: 8px 1fr auto; align-items: center; gap: 10px; padding: 6px 8px; border-radius: 8px; font-size: 13px; }
+.review-left li:not(.more):hover { background: rgb(var(--ink) / .04); }
+.review-left .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.review-left .n { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text); }
+.review-left .meta, .review-left .more { text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; }
+.review-left .more { display: block; padding-left: 26px; }
+.review .modal-actions { align-items: center; }
+.review-auto { display: inline-flex; align-items: center; gap: 8px; margin-right: auto; font-size: 12.5px; color: var(--text-muted); cursor: pointer; }
+.review-auto[hidden] { display: none; }
+.review-auto input { accent-color: var(--accent); margin: 0; }
+
+/* the card drawn again for another range: no pop, no flash of the backdrop; its numbers fade in */
+.review.again .review-card, .review.again::backdrop { animation: none; }
+.review.again :is(.review-tiles, .review-cats, .review-left, .review-runs) { animation: fade-in .2s var(--ease-out) both; }

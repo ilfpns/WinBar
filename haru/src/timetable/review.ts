@@ -1,8 +1,8 @@
-import { CATEGORIES, CATEGORY_KEYS, type Block, type Category } from './model';
+import { CATEGORIES, CATEGORY_KEYS, labelOf, type Block, type Category } from './model';
 import { allDays, dayOf } from './history';
 import { state } from './state';
-import { formatDuration } from './time';
-import { streaks, totalsOf } from './streaks';
+import { formatDuration, hhmm } from './time';
+import { streaks, todayRun, totalsOf } from './streaks';
 import { loadDay, weekStart } from '../calendar/week';
 import { icon } from '../ui/icons';
 import { currentView, onView } from '../ui/router';
@@ -13,10 +13,13 @@ import { currentView, onView } from '../ui/router';
  * that ended comes up by itself once, the first time Haru is opened in a new week; any stretch opens from the Dot
  * board (the one picked last).
  */
-export type Range = 'week' | 'month' | 'all';
+export type Range = 'day' | 'week' | 'month' | 'all';
 const SEEN_KEY = 'haru:review-seen';
+/** The last day whose review came up by itself, and whether it should (Settings-free: the card's own switch). */
+const DAY_SEEN_KEY = 'haru:review-day-seen';
+const DAY_AUTO_KEY = 'haru:review-day-auto';
 const RANGE_KEY = 'haru:review-range';
-const RANGES: [Range, string][] = [['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
+const RANGES: [Range, string][] = [['day', 'Day'], ['week', 'Week'], ['month', 'Month'], ['all', 'All time']];
 const iso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const shift = (date: string, n: number) => {
   const d = new Date(`${date}T00:00`);
@@ -29,6 +32,13 @@ const shiftMonth = (first: string, n: number) => {
   const d = new Date(`${first}T00:00`);
   return iso(new Date(d.getFullYear(), d.getMonth() + n, 1));
 };
+const dayAuto = (): boolean => {
+  try {
+    return localStorage.getItem(DAY_AUTO_KEY) !== '0';
+  } catch {
+    return true;
+  }
+};
 const short = (date: string) => new Date(`${date}T00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
 const monthName = (first: string, year = false) => new Date(`${first}T00:00`).toLocaleDateString('en-US', { month: 'long', ...(year ? { year: 'numeric' } : {}) });
 
@@ -37,7 +47,7 @@ const amount = (min: number) => (min >= 6000 ? `${Math.round(min / 60)}h` : form
 const savedRange = (): Range => {
   try {
     const r = localStorage.getItem(RANGE_KEY);
-    return r === 'month' || r === 'all' ? r : 'week';
+    return r === 'day' || r === 'month' || r === 'all' ? r : 'week';
   } catch {
     return 'week';
   }
@@ -111,7 +121,16 @@ export async function openReview(date = dayOf(), range: Range = savedRange()): P
   let title: string;
   let step = (_n: number) => date;
   let latest = true;
-  if (range === 'week') {
+  let dayTasks: readonly Block[] = [];
+  if (range === 'day') {
+    const day = date > today ? today : date;
+    [cur, prev] = await Promise.all([stretchOf(day, day), stretchOf(shift(day, -1), shift(day, -1))]);
+    const loaded = await loadDay(day);
+    dayTasks = loaded.kind === 'carried' ? [] : loaded.blocks;
+    latest = day === today;
+    title = latest ? 'Today so far' : day === shift(today, -1) ? 'Yesterday' : new Date(`${day}T00:00`).toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' });
+    step = (n) => shift(day, n);
+  } else if (range === 'week') {
     const start = startOf(date);
     [cur, prev] = await Promise.all([stretchOf(start, shift(start, 6)), stretchOf(shift(start, -7), shift(start, -1))]);
     latest = start === startOf(today);
@@ -128,9 +147,11 @@ export async function openReview(date = dayOf(), range: Range = savedRange()): P
     cur = await allTime();
     title = 'All time';
   }
+  // switching range or stretch inside the card: the card stays where it is and only its content changes
+  const again = !!dlg?.open;
   dlg?.remove();
   dlg = document.createElement('dialog');
-  dlg.className = 'modal review';
+  dlg.className = `modal review${again ? ' again' : ''}`;
   dlg.setAttribute('aria-label', 'Review');
   dlg.innerHTML = `
     <div class="modal-card review-card">
@@ -145,8 +166,9 @@ export async function openReview(date = dayOf(), range: Range = savedRange()): P
       <div class="seg review-range" role="group" aria-label="Range"></div>
       <div class="review-tiles"></div>
       <ul class="review-cats"></ul>
+      <ul class="review-left"></ul>
       <div class="review-runs"></div>
-      <div class="modal-actions"><button type="button" class="btn-sm review-close">Close</button></div>
+      <div class="modal-actions"><label class="review-auto"><input type="checkbox"> Show the day before each morning</label><button type="button" class="btn-sm review-close">Close</button></div>
     </div>`;
   const $ = <E extends Element>(sel: string) => dlg!.querySelector<E>(sel)!;
   $('.modal-icon').append(icon('chart-column'));
@@ -154,27 +176,29 @@ export async function openReview(date = dayOf(), range: Range = savedRange()): P
   const kept = cur.days ? ` · ${cur.days} ${cur.days === 1 ? 'day' : 'days'} kept` : '';
   $('.review-title .meta').textContent = range === 'all'
     ? (cur.days ? `Since ${new Date(`${cur.from}T00:00`).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })}${kept}` : '')
+    : range === 'day' ? short(cur.from)
     : `${short(cur.from)} – ${short(range === 'week' ? shift(cur.from, 6) : shift(shiftMonth(cur.from, 1), -1))}${kept}`;
-  // Week / Month / All time
+  // Day / Week / Month / All time
   for (const [r, label] of RANGES) {
     const b = document.createElement('button');
     b.type = 'button';
     b.textContent = label;
     b.setAttribute('aria-pressed', String(r === range));
-    b.addEventListener('click', () => r !== range && void openReview(r === 'all' ? today : date, r));
+    b.addEventListener('click', () => r !== range && void openReview(r === 'all' || r === 'day' ? today : date, r));
     $('.review-range').append(b);
   }
-  const unit = range === 'month' ? 'month' : 'week';
+  const unit = range === 'month' ? 'month' : range === 'day' ? 'day' : 'week';
+  const Unit = unit[0]!.toUpperCase() + unit.slice(1);
   const [back, fwd] = [...dlg.querySelectorAll<HTMLButtonElement>('[data-go]')];
   back!.append(icon('chevron-left'));
   fwd!.append(icon('chevron-right'));
-  back!.setAttribute('aria-label', `${unit === 'month' ? 'Month' : 'Week'} before`);
-  fwd!.setAttribute('aria-label', `${unit === 'month' ? 'Month' : 'Week'} after`);
+  back!.setAttribute('aria-label', `${Unit} before`);
+  fwd!.setAttribute('aria-label', `${Unit} after`);
   fwd!.disabled = latest;
   $<HTMLElement>('.review-nav').hidden = range === 'all';
   for (const b of [back!, fwd!]) b.addEventListener('click', () => void openReview(step(Number(b.dataset.go)), range));
 
-  const before = range === 'week' ? 'vs week before' : 'vs month before';
+  const before = range === 'day' ? 'vs day before' : `vs ${unit} before`;
   const tiles = $<HTMLElement>('.review-tiles');
   const tile = (label: string, value: string, sub = '') => {
     const t = document.createElement('div');
@@ -186,7 +210,17 @@ export async function openReview(date = dayOf(), range: Range = savedRange()): P
     return t;
   };
   if (!cur.days) {
-    tiles.replaceChildren(Object.assign(document.createElement('p'), { className: 'review-empty', textContent: range === 'all' ? 'Nothing kept yet' : `Nothing kept this ${unit}` }));
+    tiles.replaceChildren(Object.assign(document.createElement('p'), { className: 'review-empty', textContent: range === 'all' ? 'Nothing kept yet' : range === 'day' ? 'Nothing on this day' : `Nothing kept this ${unit}` }));
+  } else if (range === 'day') {
+    const delta = prev ? cur.done - prev.done : 0;
+    const doneCount = dayTasks.filter((b) => b.done).length;
+    const run = todayRun();
+    tiles.replaceChildren(
+      tile('Done', amount(cur.done), prev?.days ? `${delta >= 0 ? '+' : '−'}${amount(Math.abs(delta))} ${before}` : ''),
+      tile('Planned', amount(cur.planned), cur.planned ? `${Math.round((cur.done / cur.planned) * 100)}% done` : ''),
+      tile('Tasks', `${doneCount}/${dayTasks.length}`, 'checked off'),
+      latest && run.days >= 2 ? tile('Kept', `${run.days}`, run.days === 1 ? 'day in a row' : 'days in a row') : tile('Left undone', String(dayTasks.length - doneCount), dayTasks.length - doneCount === 1 ? 'task' : 'tasks'),
+    );
   } else {
     const delta = prev ? cur.done - prev.done : 0;
     const bestName = cur.best ? (range === 'week' ? new Date(`${cur.best.date}T00:00`).toLocaleDateString('en-US', { weekday: 'short' }) : short(cur.best.date)) : '–';
@@ -220,12 +254,35 @@ export async function openReview(date = dayOf(), range: Range = savedRange()): P
     return li;
   }));
   dlg.querySelector('.review-cats')!.classList.toggle('no-delta', !prev);
+  // a day: what it left undone, by name (a past day: carry one to today from the list)
+  const leftBox = $<HTMLElement>('.review-left');
+  const undone = range === 'day' ? dayTasks.filter((b) => !b.done).sort((a, b) => a.start - b.start) : [];
+  leftBox.hidden = !undone.length;
+  leftBox.replaceChildren(...undone.slice(0, 6).map((b) => {
+    const li = document.createElement('li');
+    li.style.setProperty('--c', `var(--cat-${b.cat})`);
+    li.innerHTML = '<span class="dot"></span><span class="n"></span><span class="meta"></span>';
+    li.querySelector('.n')!.textContent = labelOf(b);
+    li.querySelector('.meta')!.textContent = `${hhmm(b.start)} · ${formatDuration(b.dur)}`;
+    return li;
+  }), ...(undone.length > 6 ? [Object.assign(document.createElement('li'), { className: 'more meta', textContent: `+${undone.length - 6} more` })] : []));
+  const auto = $<HTMLLabelElement>('.review-auto');
+  auto.hidden = range !== 'day';
+  const autoBox = auto.querySelector('input')!;
+  autoBox.checked = dayAuto();
+  autoBox.addEventListener('change', () => {
+    try {
+      localStorage.setItem(DAY_AUTO_KEY, autoBox.checked ? '1' : '0');
+    } catch {
+      // for this visit
+    }
+  });
   // the streaks: going now (this week or month), or the longest ones (all time)
   const runBox = $<HTMLElement>('.review-runs');
   const runs = range === 'all'
     ? [...streaks()].filter((s) => s.best >= 2).sort((a, b) => b.best - a.best).slice(0, 4)
     : streaks().filter((s) => s.days >= 2).slice(0, 4);
-  runBox.hidden = !runs.length || (range !== 'all' && !latest && !(range === 'week' && cur.from === startOf(shift(today, -7))));
+  runBox.hidden = !runs.length || (range === 'day' && !latest) || (range !== 'all' && range !== 'day' && !latest && !(range === 'week' && cur.from === startOf(shift(today, -7))));
   runBox.replaceChildren(...runs.map((s) => {
     const chip = document.createElement('span');
     chip.className = 'greet-streak';
@@ -270,10 +327,18 @@ export function mountReview(): void {
     } catch {
       return;
     }
-    if (seen >= start) return;
-    localStorage.setItem(SEEN_KEY, start);
-    const last = shift(start, -7);
-    if ((await stretchOf(last, shift(last, 6))).days) void openReview(last, 'week');
+    if (seen < start) {
+      localStorage.setItem(SEEN_KEY, start);
+      localStorage.setItem(DAY_SEEN_KEY, dayOf());
+      const last = shift(start, -7);
+      if ((await stretchOf(last, shift(last, 6))).days) return void openReview(last, 'week');
+    }
+    // each new day: the one before, once (if it held anything and this isn't switched off)
+    const today = dayOf();
+    if (!dayAuto() || (localStorage.getItem(DAY_SEEN_KEY) ?? '') >= today) return;
+    localStorage.setItem(DAY_SEEN_KEY, today);
+    const yesterday = shift(today, -1);
+    if ((await stretchOf(yesterday, yesterday)).days) void openReview(yesterday, 'day');
   };
   setTimeout(() => void check(), 2500);
   onView((v) => v === 'today' && void check());

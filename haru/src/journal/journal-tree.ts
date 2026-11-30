@@ -172,6 +172,18 @@ export function mountTree({ list, entries, folders, openId, validTab, folderOf, 
       li.classList.add('jt-root-page');
       return li;
     });
+    // nothing yet: what goes here, and the first page one press away
+    if (!rows.length && !rootPages.length) {
+      const empty = document.createElement('li');
+      empty.className = 'jt-none';
+      empty.innerHTML = '<span class="jt-none-ic"></span><strong>No pages yet</strong><span class="meta">Pages and folders you make show up here</span><button type="button" class="btn-sm jt-none-new"></button>';
+      empty.querySelector('.jt-none-ic')!.append(icon('notebook-pen'));
+      const btn = empty.querySelector<HTMLButtonElement>('.jt-none-new')!;
+      btn.append(icon('plus'), 'Write the first page');
+      btn.addEventListener('click', () => list.closest('.j-side, .journal, body')?.querySelector<HTMLButtonElement>('.j-new')?.click());
+      list.replaceChildren(empty);
+      return;
+    }
     list.replaceChildren(...rows, ...rootPages);
   }
   // the tree's empty space is the root: a page dropped there leaves its folder

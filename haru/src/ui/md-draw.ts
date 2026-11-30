@@ -12,7 +12,9 @@ export const NL = String.fromCharCode(10);
 export const ZW = '​';
 export const unZW = (s: string | null) => (s ?? '').replaceAll(ZW, '');
 /** Marks drawn as a dot, box or bar (their text hidden): the caret never types into them. */
-export const isHiddenMark = (t: Text) => !!t.parentElement?.closest('.mk-ind, .mk-h, .mk-li, .mk-task, .mk-q, .mk-img, .mk-callout');
+export const isHiddenMark = (t: Text) => !!t.parentElement?.closest('.mk-ind, .mk-h, .mk-li, .mk-task, .mk-q, .mk-img, .mk-callout, .mk-tg');
+/** A toggle: `▾ title` open, `▸ title` folded; the lines indented under it are inside it. */
+export const TOGGLE = /^(\s*)([▸▾] )(.*)$/;
 /** A callout's kind → its icon (Obsidian's `> [!kind]`; an unknown kind reads as a note). */
 export const CALLOUT_ICON: Record<string, IconName> = {
   note: 'lightbulb', tip: 'sparkles', info: 'info', warning: 'triangle-alert', success: 'circle-check', danger: 'flame', question: 'message',
@@ -123,11 +125,13 @@ function inline(src: string): string {
 interface Drawn { cls: string; html: string; mark: number; indent: number }
 
 /** The block mark a line starts with (indent included): heading, to-do, bullet, number, quote or a divider. */
-export function blockOf(src: string): { kind: string; indent: string; marker: string; rest: string; done?: boolean; callout?: string } | null {
+export function blockOf(src: string): { kind: string; indent: string; marker: string; rest: string; done?: boolean; callout?: string; open?: boolean } | null {
   if (/^\s*([-*_])(\s*\1){2,}\s*$/.test(src)) return { kind: 'hr', indent: '', marker: src, rest: '' };
   if (IMG_LINE.test(src)) return { kind: 'img', indent: '', marker: src, rest: '' };
   let m = /^(#{1,6} )(.*)$/.exec(src);
   if (m) return { kind: `h${Math.min(3, m[1]!.length - 1)}`, indent: '', marker: m[1]!, rest: m[2]! };
+  m = TOGGLE.exec(src);
+  if (m) return { kind: 'toggle', indent: m[1]!, marker: m[2]!, rest: m[3]!, open: m[2]!.startsWith('▾') };
   m = /^(\s*)([-*] \[([ xX])\] )(.*)$/.exec(src);
   if (m) return { kind: 'task', indent: m[1]!, marker: m[2]!, rest: m[4]!, done: m[3] !== ' ' };
   m = /^(\s*)([-*+] )(.*)$/.exec(src);
@@ -196,11 +200,11 @@ export function line(src: string, fence: boolean, next?: string): Drawn {
     return { cls: 'md-l img', html, mark: src.length, indent: 0 };
   }
   // a numbered item keeps its number visible; the other marks are drawn (a dot, a box, a bar) instead
-  const markCls = b.kind === 'ol' ? 'mk mk-ol' : b.kind === 'task' ? 'mk mk-task' : b.kind === 'li' ? 'mk mk-li' : b.kind === 'quote' ? 'mk mk-q' : b.kind === 'callout' ? 'mk mk-callout' : 'mk mk-h';
+  const markCls = b.kind === 'ol' ? 'mk mk-ol' : b.kind === 'task' ? 'mk mk-task' : b.kind === 'li' ? 'mk mk-li' : b.kind === 'quote' ? 'mk mk-q' : b.kind === 'callout' ? 'mk mk-callout' : b.kind === 'toggle' ? 'mk mk-tg' : 'mk mk-h';
   // a callout carries its icon (filled in after drawing)
   const calloutIc = b.kind === 'callout' ? `<span class="md-callout-ic" contenteditable="false" data-kind="${CALLOUT_ICON[b.callout!] ? b.callout : 'note'}"></span>` : '';
   return {
-    cls: `md-l ${b.kind}${b.done ? ' done' : ''}`,
+    cls: `md-l ${b.kind}${b.done ? ' done' : ''}${b.open ? ' open' : ''}`,
     html: `${ind}<span class="${markCls}">${esc(b.marker)}</span>${calloutIc}${inline(b.rest) || ''}`,
     mark: b.indent.length + b.marker.length,
     indent,

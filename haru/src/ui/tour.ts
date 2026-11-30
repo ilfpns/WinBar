@@ -205,6 +205,7 @@ export function startTour(view: View, done?: () => void): void {
   const steps = t.steps.filter((s) => !s.target || visible(s.target));
   if (!steps.length) return;
   let at = 0;
+  const before = document.activeElement as HTMLElement | null;
 
   const layer = document.createElement('div');
   layer.className = 'tour';
@@ -229,6 +230,8 @@ export function startTour(view: View, done?: () => void): void {
     layer.classList.add('out');
     setTimeout(() => layer.remove(), 180);
     running = null;
+    // back to where the focus was before it (the page's text, a field)
+    if (before?.isConnected && before !== document.body) before.focus({ preventScroll: true });
   }
   function key(e: KeyboardEvent): void {
     if (e.key === 'Escape') finish();
@@ -336,6 +339,15 @@ export function startTour(view: View, done?: () => void): void {
 export function mountTours(): void {
   seen = loadLocal(uidNow);
   let timer = 0;
+  let lastKey = 0;
+  // someone already writing (a page opened straight into its text, a title being typed) is never cut off: the
+  // tour waits until they leave the field and have stopped typing for a moment
+  const typing = () =>
+    !!document.activeElement?.matches('input, textarea, [contenteditable="true"], md-editor') || Date.now() - lastKey < 1500;
+  document.addEventListener('keydown', () => (lastKey = Date.now()), { capture: true, passive: true });
+  document.addEventListener('focusout', () => {
+    if (!running && !tourSeen(currentView())) maybe();
+  });
   const maybe = () => {
     clearTimeout(timer);
     timer = window.setTimeout(() => {
@@ -343,6 +355,7 @@ export function mountTours(): void {
       if (tourSeen(v) || running || document.body.classList.contains('gated')) return;
       if (v !== 'today' && !featureOn(v as Feature)) return;
       if (document.querySelector('dialog[open], .tour') || document.body.classList.contains('planning')) return;
+      if (typing()) return;
       startTour(v);
     }, 900);
   };

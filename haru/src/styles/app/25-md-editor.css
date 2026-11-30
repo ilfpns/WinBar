@@ -218,3 +218,22 @@ md-editor .md-l.callout:has(.md-callout-ic[data-kind="tip"]), .md-callout[data-k
 .md-bmenu > button.danger:hover { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
 .md-bmenu .md-dots { padding: 4px 6px 6px; }
 @media (prefers-reduced-motion: reduce) { .md-bar, .md-bmenu { animation: none; } }
+
+/* a toggle: an arrow before its title (pointing down while open); the lines inside it line up with the title and
+   fold away while it is closed */
+md-editor .mk-tg { font-size: 0; cursor: pointer; }
+md-editor .mk-tg::before {
+  content: ""; display: inline-block; width: 1.2em; height: 1.2em; margin: 0 .3em 0 -.1em; border-radius: 5px;
+  font-size: var(--md-fs); vertical-align: -.22em; background: currentColor; opacity: .55;
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l7 6-7 6z'/></svg>") center / 70% no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M9 6l7 6-7 6z'/></svg>") center / 70% no-repeat;
+  transition: transform var(--dur-fast) var(--ease-out), opacity var(--dur-fast) var(--ease-out);
+}
+md-editor .mk-tg:hover::before { opacity: 1; }
+md-editor .md-l.toggle.open .mk-tg::before { transform: rotate(90deg); }
+md-editor .md-l.toggle { font-weight: 500; }
+md-editor .md-l.tg-text { padding-left: calc(var(--ind, 0) * 1.5em); }
+md-editor .md-l.unfold { animation: tg-in .2s var(--ease-out) both; }
+md-editor .md-l.folded { display: none; }
+@keyframes tg-in { from { opacity: 0; transform: translateY(-3px); } }
+@media (prefers-reduced-motion: reduce) { md-editor .md-l.unfold { animation: none; } }
