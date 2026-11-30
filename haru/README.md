@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.26** (2026-11-30) — 조각 보기의 분 단위 갱신은 한 프레임만(`redraw`), 0.7초 60fps 깨우기 없음
 - **v2.25** (2026-11-30) — 검색 창을 requestIdleCallback으로 미리 만듦(실제 Chrome 첫 열기 43ms)
 - **v2.24** (2026-11-30) — 휴대폰 조건(Pixel 7, CPU 6배·4G) 측정 반영: 한 번도 안 본 페이지는 `content-visibility: hidden`(`.seen`), drawers의 innerWidth·getComputedStyle 강제 레이아웃 제거(미디어 쿼리·ResizeObserver), 터치 탭에서 호버 생략, 시작 단계 더 잘게
 - **v2.23** (2026-11-30) — 다이얼 위에 멈춘 커서가 점 무늬를 60fps로 계속 돌리던 것 수정(실제 Chrome 측정에서 발견), 서비스 워커가 페이지를 HTTP 캐시(GitHub Pages max-age 600) 대신 `no-cache`로 받음

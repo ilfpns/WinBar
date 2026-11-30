@@ -17,6 +17,13 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.26',
+    date: '2026-11-30',
+    items: [
+      '조각(Slices) 보기에서 1분마다 시계 바늘을 옮길 때 0.7초씩 빠르게 다시 그리던 것을 한 번만 그리게 했어요',
+    ],
+  },
+  {
     version: '2.25',
     date: '2026-11-30',
     items: [

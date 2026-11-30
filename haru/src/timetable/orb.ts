@@ -228,6 +228,13 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     requestAnimationFrame(frame);
   };
   for (const t of ['pointermove', 'pointerdown', 'keydown', 'wheel']) addEventListener(t, stir, { passive: true, capture: true });
+  /** One more frame (the loop ends again right after it when nothing else is going on). */
+  function redraw(): void {
+    if (running) return;
+    running = true;
+    last = performance.now();
+    requestAnimationFrame(frame);
+  }
   function wake(): void {
     poked = performance.now();
     // asleep between two slow frames: the next one comes now
@@ -380,10 +387,14 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     setSlices(ranges, now) {
       if (!styled) return void (early.push(() => api.setSlices(ranges, now)), wake());
       // no slices before and none now, or the same ones within the same minute: nothing to wake for
-      const sig = ranges ? `${Math.floor(now)}${JSON.stringify(ranges)}` : '';
+      const shape = ranges ? JSON.stringify(ranges) : '';
+      const sig = ranges ? `${Math.floor(now)}${shape}` : '';
       if (sig === sliceSig) return;
+      // only the minute moved (the hand's trail): one fresh frame, not the full-rate settling a real change gets
+      const sameShape = !!ranges && sliceSig.endsWith(shape) && sliceSig.length - shape.length <= 6;
       sliceSig = sig;
-      wake();
+      if (sameShape) redraw();
+      else wake();
       slices = !!ranges;
       sliceNow = now;
       sliceAt = performance.now();
