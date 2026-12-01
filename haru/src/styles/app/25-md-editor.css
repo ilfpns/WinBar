@@ -143,6 +143,10 @@ md-editor .md-l:not(.active) .md-mention::before { content: "@"; }
 md-editor > .md-l { border-radius: 6px; transition: background-color .12s var(--ease-out); }
 md-editor > .md-l.md-hover:not(.callout, .img) { background: rgb(var(--ink) / .035); }
 md-editor > .md-l.md-dragging { opacity: .35; }
+/* picked with ⋮⋮ (Shift/⌘-click for more): the keys and the menu act on these */
+md-editor > .md-l.md-picked, md-editor > .md-l.md-picked.md-hover:not(.callout, .img) { background: color-mix(in srgb, var(--info) 16%, transparent); }
+md-editor > .md-l.md-picked:not(.md-picked + .md-picked) { border-top-left-radius: 5px; border-top-right-radius: 5px; }
+md-editor > .md-l.md-picked:not(:has(+ .md-picked)) { border-bottom-left-radius: 5px; border-bottom-right-radius: 5px; }
 /* columns: a row of `::: col` blocks side by side (the lines stay one list; a 12-track grid places them) */
 md-editor.has-cols { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: 28px; align-content: start; }
 md-editor.has-cols > .md-l { align-self: start; min-width: 0; }
@@ -217,6 +221,11 @@ md-editor .md-l.callout:has(.md-callout-ic[data-kind="tip"]), .md-callout[data-k
 .md-bmenu kbd { font: 400 10.5px/1 var(--font-mono); color: var(--text-subtle); }
 .md-bmenu > button.danger:hover { background: color-mix(in srgb, var(--danger) 16%, transparent); color: var(--danger); }
 .md-bmenu .md-dots { padding: 4px 6px 6px; }
+.md-bmenu > button:focus-visible { outline: none; background: var(--surface-3); color: var(--text-strong); }
+.md-bmenu-more.open { background: var(--surface-3); color: var(--text-strong); }
+.md-bmenu-more > .ic:last-child { width: 13px; height: 13px; color: var(--text-subtle); }
+.md-bmenu-sep { height: 1px; margin: 4px 6px; border: 0; background: rgb(var(--ink) / .08); }
+.md-sub { z-index: 73; width: 200px; }
 @media (prefers-reduced-motion: reduce) { .md-bar, .md-bmenu { animation: none; } }
 
 /* a toggle: an arrow before its title (pointing down while open); the lines inside it line up with the title and

@@ -1133,19 +1133,27 @@ ${newRow}${v.slice(end)}`);
   }
   /** One block up or down past its neighbour (the block the caret is in). */
   private nudgeBlock(dir: -1 | 1): void {
+    this.nudge(this.lineIndexAtCaret(), dir);
+  }
+  /** Line i's block one block up or down past its neighbour at its depth; where it starts now (or i, unmoved). */
+  nudge(i: number, dir: -1 | 1): number {
     const lines = this.value.split(NL);
-    const i = this.lineIndexAtCaret();
+    if (i < 0 || i >= lines.length) return i;
     const d = MdEditor.depth(lines[i]!);
+    const size = this.blockEnd(lines, i) - i;
     if (dir < 0) {
-      if (i === 0) return;
+      if (i === 0) return i;
       // the start of the block above at this depth
       let j = this.blockStart(lines, i - 1);
       while (j > 0 && lines[j]!.trim() && MdEditor.depth(lines[j]!) > d) j = this.blockStart(lines, j - 1);
       this.moveBlock(i, j);
-    } else {
-      const end = this.blockEnd(lines, i);
-      if (end < lines.length) this.moveBlock(i, this.blockEnd(lines, end));
+      return j;
     }
+    const end = this.blockEnd(lines, i);
+    if (end >= lines.length) return i;
+    const to = this.blockEnd(lines, end);
+    this.moveBlock(i, to);
+    return to - size;
   }
   /** A new empty line under line i's block, with the / menu open on it. */
   addBelow(i: number): void {
@@ -1158,6 +1166,61 @@ ${newRow}${v.slice(end)}`);
     this.focus();
     this.placeCaret(at);
     this.updateMenu(this.value, at);
+  }
+  /** A new empty line over line i's block, with the / menu open on it. */
+  addAbove(i: number): void {
+    const v = this.value;
+    const lines = v.split(NL);
+    const at = this.blockStart(lines, Math.max(0, Math.min(i, lines.length - 1)));
+    lines.splice(at, 0, '/');
+    const c = lines.slice(0, at).join(NL).length + (at ? 1 : 0) + 1;
+    this.commit(lines.join(NL), v, this.caret());
+    this.focus();
+    this.placeCaret(c);
+    this.updateMenu(this.value, c);
+  }
+  /** The blocks starting at lines `starts`, in order, each once (a block inside another picked one goes with it). */
+  private spans(starts: number[]): [number, number][] {
+    const lines = this.value.split(NL);
+    const out: [number, number][] = [];
+    for (const i of [...new Set(starts)].sort((a, b) => a - b)) {
+      if (i < 0 || i >= lines.length || (out.length && i < out.at(-1)![1])) continue;
+      out.push([i, this.blockEnd(lines, i)]);
+    }
+    return out;
+  }
+  /** The text of those blocks (as copied). */
+  blocksText(starts: number[]): string {
+    const lines = this.value.split(NL);
+    return this.spans(starts).map(([s, e]) => lines.slice(s, e).join(NL)).join(NL);
+  }
+  /** Those blocks gone, in one step (one undo). */
+  deleteBlocks(starts: number[]): void {
+    const v = this.value;
+    const lines = v.split(NL);
+    const spans = this.spans(starts);
+    if (!spans.length) return;
+    for (const [s, e] of spans.reverse()) lines.splice(s, e - s);
+    const i = spans.at(-1)![0];
+    const at = Math.min(lines.slice(0, i).join(NL).length + (i ? 1 : 0), lines.join(NL).length);
+    this.commit(lines.join(NL), v, this.caret());
+    this.placeCaret(at);
+  }
+  /** A copy of each of those blocks right under it, in one step. */
+  duplicateBlocks(starts: number[]): void {
+    const v = this.value;
+    const lines = v.split(NL);
+    const spans = this.spans(starts);
+    if (!spans.length) return;
+    for (const [s, e] of spans.reverse()) lines.splice(e, 0, ...lines.slice(s, e));
+    this.commit(lines.join(NL), v, this.caret());
+  }
+  /** The caret at the end of line i's first row (to type there). */
+  editAt(i: number): void {
+    const lines = this.value.split(NL);
+    if (i < 0 || i >= lines.length) return;
+    this.focus();
+    this.placeCaret(lines.slice(0, i + 1).join(NL).length);
   }
   /** Line i's words in a colour (null: its own). */
   colorLine(i: number, name: TextColor | null): void {
