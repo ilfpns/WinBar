@@ -17,6 +17,15 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.35',
+    date: '2026-12-01',
+    items: [
+      'Shift+Enter로 나눈 줄을 어디서든 한 줄로 다뤄요. 블록 색을 입히면 나뉜 줄 전부에 들어가고, 바꾸기(목록·인용·제목 등)도 나뉜 줄째로 바뀌어요',
+      '나뉜 줄 끝에서 글을 이어 쓰거나 색을 입혀도 줄이 따로 떨어지지 않아요',
+      '나뉜 줄 중간에서 Shift+Enter, Enter, Delete, Backspace, → 를 눌러도 이어진 줄이 깨지지 않게 했어요',
+    ],
+  },
+  {
     version: '2.34',
     date: '2026-12-01',
     items: [

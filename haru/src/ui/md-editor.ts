@@ -124,6 +124,11 @@ export class MdEditor extends HTMLElement {
           this.placeCaret(start + mark);
           return;
         }
+        const brk = this.breakAt(this.value, start, this.lineAt(this.value, c).text);
+        if (brk >= 0 && c > brk) {
+          this.placeCaret(brk);
+          return;
+        }
         // parked at the end of a hidden mark (a click, an arrow key): step past it, where typing shows
         const f = sel.focusNode;
         if (f instanceof Text && sel.focusOffset === f.data.length && isHiddenMark(f) && !this.lineEl()?.matches('.hr, .img')) {
@@ -209,7 +214,8 @@ export class MdEditor extends HTMLElement {
       else if (!want[i]!.cls.includes('cont')) item = null;
       // plain words after a line that ends in two spaces (Markdown's line break, Shift+Enter) go on the same paragraph
       const prev = want[i - 1];
-      if (want[i]!.cls === 'md-l' && w.src && prev && /\S {2}$/.test(prev.src) && /^md-l( cont cont-p)?$/.test(prev.cls)) want[i]!.cls = 'md-l cont cont-p';
+      // (a line of spaces alone is an empty line inside it: Shift+Enter in the middle of one, not typed into yet)
+      if (want[i]!.cls === 'md-l' && (w.src.trim() || / {2}$/.test(w.src)) && prev && / {2}$/.test(prev.src) && /^md-l( cont cont-p)?$/.test(prev.cls) && (prev.src.trim() || prev.cls.includes('cont-p'))) want[i]!.cls = 'md-l cont cont-p';
     });
     // a toggle holds the lines indented under it (up to a blank line or one as shallow as it): plain ones line up
     // with its title, and all of them are folded away while it is closed (nested toggles alike)
@@ -495,7 +501,7 @@ export class MdEditor extends HTMLElement {
     // words, in a quote or callout the box carries on; elsewhere a plain new line
     if (e.inputType === 'insertLineBreak' && !e.defaultPrevented) {
       e.preventDefault();
-      this.insert(this.softBreak());
+      if (!this.breakWords()) this.insert(this.softBreak());
     }
   }
   /**
@@ -514,6 +520,32 @@ export class MdEditor extends HTMLElement {
     // plain words (not in code, a table or a heading): two spaces end the line, unless it has them already
     if (!b && text.trim() && !el?.matches('.code, .tr, .fence') && c - start > 0) return / {2}$/.test(v.slice(0, c)) ? '\n' : '  \n';
     return '\n';
+  }
+  /**
+   * Shift+Enter in plain words: the line breaks where the caret is and stays one with the lines around it — the
+   * part before ends in the two spaces, the part after goes on (with them too when the run went on past it).
+   * False when it isn't plain words (a list, a quote … : softBreak's).
+   */
+  private breakWords(): boolean {
+    const v = this.value;
+    const [c, z] = this.range();
+    const { start, end, text } = this.lineAt(v, c);
+    if (z > end) return false;
+    const el = this.lineEl();
+    const inRun = !!el?.classList.contains('cont-p');
+    if (blockOf(text) || el?.matches('.code, .tr, .fence, .tsep') || (el?.classList.contains('cont') && !inRun)) return false;
+    const before = v.slice(start, c).replace(/ +$/, '');
+    // at the start of a paragraph's first line (or an empty one): just a new line above
+    if (!before && !inRun) return false;
+    const after = v.slice(z, end);
+    const words = after.replace(/ +$/, '');
+    const goesOn = / {2}$/.test(text) && this.breakAt(v, start, text) >= 0;
+    const s = `${before}  \n${words}${goesOn || (words && / {2}$/.test(after)) ? '  ' : ''}`;
+    this.remember(v, c);
+    this.render(v.slice(0, start) + s + v.slice(end));
+    this.placeCaret(start + before.length + 3);
+    this.dispatchEvent(new Event('input', { bubbles: true }));
+    return true;
   }
   /** The list item a carried-on line (Shift+Enter) belongs to: the nearest item above it, less indented. */
   private ownerOf(lines: string[], i: number): { indent: string; marker: string } | null {
@@ -606,16 +638,32 @@ export class MdEditor extends HTMLElement {
         return;
       }
     }
+    // at a line's break (Shift+Enter, its two spaces after the caret): Delete joins the next line on, → goes to it
+    if ((e.key === 'Delete' || e.key === 'ArrowRight') && !mod && !e.shiftKey && !e.altKey && this.selectionStart === this.selectionEnd) {
+      const v = this.value;
+      const c = this.selectionStart;
+      const { start, end, text } = this.lineAt(v, c);
+      if (c === this.breakAt(v, start, text)) {
+        e.preventDefault();
+        if (e.key === 'ArrowRight') return this.placeCaret(end + 1);
+        this.remember(v, c);
+        this.render(v.slice(0, c) + v.slice(end + 1));
+        this.placeCaret(c);
+        this.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
+      }
+    }
     // Backspace at the start of a paragraph's soft-broken line joins it back (its two spaces go too)
     if (e.key === 'Backspace' && !mod && !e.altKey && this.selectionStart === this.selectionEnd && this.lineEl()?.classList.contains('cont-p')) {
       const v = this.value;
       const c = this.selectionStart;
       const { start } = this.lineAt(v, c);
-      if (c === start && v.slice(start - 3, start) === '  \n') {
+      const gap = / {2,}\n$/.exec(v.slice(0, start))?.[0].length ?? 0;
+      if (c === start && gap) {
         e.preventDefault();
         this.remember(v, c);
-        this.render(v.slice(0, start - 3) + v.slice(start));
-        this.placeCaret(start - 3);
+        this.render(v.slice(0, start - gap) + v.slice(start));
+        this.placeCaret(start - gap);
         this.dispatchEvent(new Event('input', { bubbles: true }));
         return;
       }
@@ -765,6 +813,21 @@ ${newRow}${v.slice(end)}`);
           this.insert(`\n${owner.indent}${num ? `${Number(num[1]) + 1}. ` : owner.marker.replace(/\[[xX]\]/, '[ ]')}`);
           return;
         }
+      }
+      // plain words broken by Shift+Enter: Enter splits the line in two where the caret is — the rows before end
+      // there (their break goes), the rest is a line of its own (with the rows after it)
+      const el = this.lineEl();
+      const brk = this.breakAt(v, start, text);
+      const inRun = !!el?.classList.contains('cont-p');
+      if ((inRun || brk >= 0) && !blockOf(text) && !e.isComposing) {
+        e.preventDefault();
+        const left = c === start && inRun ? v.slice(0, start - 1).replace(/ +$/, '') : v.slice(0, c).replace(/ +$/, '');
+        const right = c === brk ? `\n${v.slice(this.lineAt(v, c).end + 1)}` : v.slice(c);
+        this.remember(v, c);
+        this.render(`${left}\n${right}`);
+        this.placeCaret(left.length + 1);
+        this.dispatchEvent(new Event('input', { bubbles: true }));
+        return;
       }
       const m = /^(\s*)([-*] \[[ xX]\] |[-*+] |(\d+)\. |> ?\[!\w+\] ?|> |\| (?!.*\|\s*$))/.exec(text);
       if (!m) return;
@@ -1043,9 +1106,29 @@ ${newRow}${v.slice(end)}`);
     return [...this.childNodes].indexOf(el as ChildNode);
   }
   private static depth = (l: string) => /^[ \t]*/.exec(l)![0].replace(/\t/g, '  ').length;
-  /** Line j goes on from the plain line above it (that one ends in two spaces: Shift+Enter). */
-  private static soft = (lines: string[], j: number) =>
-    j > 0 && /\S {2}$/.test(lines[j - 1]!) && !blockOf(lines[j - 1]!) && !!lines[j]!.trim() && !blockOf(lines[j]!);
+  /**
+   * Line j goes on from the plain line above it (that one ends in two spaces: Shift+Enter) — one line, broken.
+   * A line of spaces alone in such a run is an empty row of it; an empty line ends it.
+   */
+  private static soft = (lines: string[], j: number): boolean => {
+    if (j <= 0 || blockOf(lines[j]!) || !/ {2}$/.test(lines[j - 1]!) || blockOf(lines[j - 1]!)) return false;
+    if (!lines[j]!.trim() && !/ {2}$/.test(lines[j]!)) return false;
+    return !!lines[j - 1]!.trim() || MdEditor.soft(lines, j - 1);
+  };
+  /** The end of line i's own lines: it and the lines broken off it (Shift+Enter), not the ones under it. */
+  private ownEnd(lines: string[], i: number): number {
+    let j = i + 1;
+    while (j < lines.length && (MdEditor.soft(lines, j) || this.carried(lines, j))) j++;
+    return j;
+  }
+  /** Where line `text` (starting at `start`) breaks on to the next one (Shift+Enter): before its two spaces; or -1. */
+  private breakAt(v: string, start: number, text: string): number {
+    if (!/ {2}$/.test(text) || blockOf(text)) return -1;
+    const lines = v.slice(0, start).split(NL);
+    const j = lines.length;
+    const all = v.split(NL);
+    return MdEditor.soft(all, j) ? start + text.replace(/ +$/, '').length : -1;
+  }
   /** Line j is carried on inside the list item above it (Shift+Enter there). */
   private carried(lines: string[], j: number): boolean {
     return !blockOf(lines[j]!) && /^\s+\S/.test(lines[j]!) && !!this.ownerOf(lines, j);
@@ -1083,22 +1166,34 @@ ${newRow}${v.slice(end)}`);
     lines[i] = `${m[1]}${m[2]!.startsWith('▾') ? '▸' : '▾'} ${m[3]}`;
     this.commit(lines.join(NL), v, this.caret());
   }
-  /** Turns line `i` into another kind of block (its words kept). */
+  /** Turns line `i` into another kind of block (its words kept, with the lines broken off it: one line). */
   turnInto(i: number, kind: TurnInto): void {
     const v = this.value;
     const lines = v.split(NL);
     const text = lines[i];
     if (text === undefined) return;
     const m = MARKER.exec(text)!;
-    const words = text.slice(m[0].length);
     const indent = m[1] ?? '';
+    const e = this.ownEnd(lines, i);
+    // each row's words, without what carried it on (a list's indent, the break's two spaces)
+    const rows = [text.slice(m[0].length), ...lines.slice(i + 1, e).map((l) => l.replace(/^\s+/, ''))].map((w) => w.replace(/ +$/, ''));
     const prefix: Record<TurnInto, string> = { text: '', h1: '# ', h2: '## ', h3: '### ', ul: '- ', ol: '1. ', todo: '- [ ] ', toggle: '▾ ', quote: '| ', callout: '> [!note] ', code: '' };
-    if (kind === 'code') lines.splice(i, 1, '```', words, '```');
-    else lines[i] = (kind.startsWith('h') ? '' : indent) + prefix[kind] + words;
+    const p = prefix[kind];
+    let out: string[];
+    if (kind === 'code') out = ['```', ...rows, '```'];
+    // one-row blocks: the rows run on as one
+    else if (kind.startsWith('h') || kind === 'toggle') out = [(kind === 'toggle' ? indent : '') + p + rows.filter(Boolean).join(' ')];
+    // plain words: the rows broken (two spaces), an empty one kept as spaces alone
+    else if (kind === 'text') out = rows.map((w, k) => (k ? '' : indent) + w + (k < rows.length - 1 ? '  ' : ''));
+    // a list item: the rows go on under its words
+    else if (kind === 'ul' || kind === 'ol' || kind === 'todo') out = [indent + p + rows[0], ...rows.slice(1).filter(Boolean).map((w) => indent + ' '.repeat(p.length) + w)];
+    // a quote or a callout: a row each, one box
+    else out = rows.map((w) => indent + p + w);
+    lines.splice(i, e - i, ...out);
     const startOf = lines.slice(0, i).join(NL).length + (i ? 1 : 0);
     this.commit(lines.join(NL), v, this.caret());
     this.focus();
-    this.placeCaret(startOf + lines[i]!.length + (kind === 'code' ? 4 + words.length - lines[i]!.length : 0));
+    this.placeCaret(startOf + (kind === 'code' ? 4 + rows[0]!.length : out[0]!.length));
   }
   /** A copy of line i's block right under it. */
   duplicateBlock(i: number): void {
@@ -1222,17 +1317,21 @@ ${newRow}${v.slice(end)}`);
     this.focus();
     this.placeCaret(lines.slice(0, i + 1).join(NL).length);
   }
-  /** Line i's words in a colour (null: its own). */
+  /** Line i's words in a colour (null: its own) — with the lines broken off it (Shift+Enter), one line. */
   colorLine(i: number, name: TextColor | null): void {
     const v = this.value;
     const lines = v.split(NL);
-    const text = lines[i];
-    if (text === undefined) return;
-    const b = blockOf(text);
-    const mark = b ? b.indent.length + b.marker.length : 0;
-    let words = text.slice(mark).replace(/^\{\w+\}(.*)\{\/\}$/, '$1');
-    if (name && words) words = `{${name}}${words}{/}`;
-    lines[i] = text.slice(0, mark) + words;
+    if (lines[i] === undefined) return;
+    for (let k = i; k < this.ownEnd(lines, i); k++) {
+      const text = lines[k]!;
+      const b = k === i ? blockOf(text) : null;
+      // past the block's mark (or a carried row's indent); the break's spaces stay outside the colour
+      const mark = b ? b.indent.length + b.marker.length : /^\s*/.exec(text)![0].length;
+      const [, body, tail] = /^(.*?)( *)$/.exec(text.slice(mark))!;
+      let words = body!.replace(/^\{\w+\}((?:(?!\{\/\}).)*)\{\/\}$/, '$1');
+      if (name && words) words = `{${name}}${words}{/}`;
+      lines[k] = text.slice(0, mark) + words + tail;
+    }
     this.commit(lines.join(NL), v, this.caret());
   }
 
