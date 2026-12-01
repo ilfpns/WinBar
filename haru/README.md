@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.32** (2026-12-01) — 시간 휠 마우스 드래그(끄는 동안 스냅 끔, 튕기면 관성, 움직이기 시작해야 포인터 캡처라 행 클릭 유지), 열린 동안 휠·터치를 캡처 단계에서 막아 배경 스크롤·페이지 넘김 차단
 - **v2.31** (2026-11-30) — 4개 테마 × 2개 폭 × 창·팝업 17종 자동 점검(네모 틀·글자 대비): Liquid `.btn-sm`이 `.btn-accent`의 배경만 덮던 것(`:not(.btn-accent)`), 통계 제목 한 줄, Light 설정 계정 줄 대비
 - **v2.30** (2026-11-30) — Liquid의 `dialog` 유리 규칙을 `dialog:not(.modal)`과 `.modal .modal-card`로 나눔(작은 대화상자의 투명한 바깥 틀에 네모 배경·테두리가 칠해지던 것)
 - **v2.29** (2026-11-30) — 검색 창이 열린 동안 wheel·touch를 캡처 단계에서 막음(열린 동안만 리스너, 목록 안은 스크롤 허용), `dialog[open]`이 있으면 페이지 넘김 안 함

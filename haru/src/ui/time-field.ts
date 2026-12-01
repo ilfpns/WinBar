@@ -1,5 +1,5 @@
 import { DAY, hhmm, minutesOf, mod, nowMinutes } from '../timetable/time';
-import { asPopover, hidePop, nativePopover, showPop } from './popover';
+import { asPopover, hidePop, nativePopover, onPopToggle, showPop } from './popover';
 
 /** The wheel's minutes go by this much; a typed time can be any minute. */
 const STEP = 5;
@@ -56,6 +56,24 @@ class WheelPopover {
     // presses inside never take the focus from the field (the typing goes on there)
     this.el.addEventListener('pointerdown', (e) => e.preventDefault());
     document.body.append(this.el);
+    onPopToggle(this.el, (open) => this.holding(open));
+  }
+
+  /**
+   * While it is up, nothing behind it moves: a wheel or a swipe neither turns the page nor scrolls it, only the
+   * wheels turn (taken here, before the page turner and the pages get it; listening only while it is up).
+   */
+  private hold = (e: Event) => {
+    e.stopPropagation();
+    const inWheel = e.target instanceof Element && !!e.target.closest('.wheel') && this.el.contains(e.target);
+    if (e.cancelable && (e.type === 'wheel' || e.type === 'touchmove') && !inWheel) e.preventDefault();
+  };
+
+  private holding(on: boolean): void {
+    for (const type of ['wheel', 'touchstart', 'touchmove', 'touchend']) {
+      if (on) addEventListener(type, this.hold, { capture: true, passive: false });
+      else removeEventListener(type, this.hold, { capture: true });
+    }
   }
 
   private wheel(label: string, count: number, step: number, text: (n: number) => string): HTMLElement {
@@ -68,15 +86,68 @@ class WheelPopover {
       b.tabIndex = -1;
       b.dataset.i = String(i);
       b.textContent = text(i * step);
-      b.addEventListener('click', () => box.scrollTo({ top: i * ROW, behavior: 'smooth' }));
+      b.addEventListener('click', () => !dragged && box.scrollTo({ top: i * ROW, behavior: 'smooth' }));
       box.append(b);
     }
     let settle = 0;
+    /** A mouse is holding the wheel; `dragged`: the press that just ended moved it (so it isn't a click on a row). */
+    let held = false;
+    let dragged = false;
+    const rest = () => {
+      if (held) return;
+      box.classList.remove('dragging');
+      this.settle(box);
+    };
+    const later = () => {
+      clearTimeout(settle);
+      settle = window.setTimeout(rest, 110);
+    };
     box.addEventListener('scroll', () => {
       this.paint(box);
-      clearTimeout(settle);
-      settle = window.setTimeout(() => this.settle(box), 110);
+      later();
     }, { passive: true });
+    // a mouse drags it like a finger does (a touch scrolls it natively); a quick flick carries on a few rows
+    box.addEventListener('pointerdown', (e) => {
+      if (e.pointerType === 'touch' || e.button !== 0) return;
+      const y0 = e.clientY;
+      const top0 = box.scrollTop;
+      let lastY = y0;
+      let lastT = e.timeStamp;
+      let v = 0;
+      held = true;
+      dragged = false;
+      const move = (m: PointerEvent) => {
+        if (!dragged && Math.abs(m.clientY - y0) < 4) return;
+        // held from here on even off the wheel (not before: a plain press stays a click on its row)
+        if (!dragged) {
+          box.classList.add('dragging');
+          box.setPointerCapture(m.pointerId);
+        }
+        dragged = true;
+        box.scrollTop = top0 - (m.clientY - y0);
+        const dt = m.timeStamp - lastT;
+        if (dt > 0) v = 0.8 * ((m.clientY - lastY) / dt) + 0.2 * v;
+        lastY = m.clientY;
+        lastT = m.timeStamp;
+      };
+      const up = (u: PointerEvent) => {
+        box.removeEventListener('pointermove', move);
+        box.removeEventListener('pointerup', up);
+        box.removeEventListener('pointercancel', up);
+        held = false;
+        if (!dragged) return;
+        // held still before letting go: no flick
+        if (u.timeStamp - lastT > 80) v = 0;
+        const i = Math.max(0, Math.min(box.children.length - 1, Math.round((box.scrollTop - v * 140) / ROW)));
+        box.scrollTo({ top: i * ROW, behavior: 'smooth' });
+        later();
+        // the click that ends the drag isn't a press on a row
+        setTimeout(() => (dragged = false));
+      };
+      box.addEventListener('pointermove', move);
+      box.addEventListener('pointerup', up);
+      box.addEventListener('pointercancel', up);
+    });
     return box;
   }
 

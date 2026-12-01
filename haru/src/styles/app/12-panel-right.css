@@ -162,6 +162,9 @@ input.time-field.bad { border-color: var(--danger); animation: tf-shake .3s var(
   -webkit-mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent); mask-image: linear-gradient(transparent, #000 32%, #000 68%, transparent);
 }
 .wheel::-webkit-scrollbar { display: none; }
+/* held by a mouse: it follows the pointer row by row without snapping, and snaps when let go */
+.wheel.dragging { scroll-snap-type: none; cursor: grabbing; }
+.wheel.dragging button { cursor: grabbing; }
 .wheel button {
   display: block; width: 100%; height: var(--wheel-row); padding: 0; border: 0; background: none; cursor: pointer; scroll-snap-align: center;
   font: 400 16px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-subtle);

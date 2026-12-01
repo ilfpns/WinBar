@@ -17,6 +17,14 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.32',
+    date: '2026-12-01',
+    items: [
+      '시간 고르는 휠을 마우스로 끌어서 돌릴 수 있어요 (빠르게 튕기면 몇 칸 더 돌아가요)',
+      '시간 휠이 열린 동안에는 휠·스와이프에 뒤 화면이 움직이거나 페이지가 넘어가지 않아요',
+    ],
+  },
+  {
     version: '2.31',
     date: '2026-11-30',
     items: [
