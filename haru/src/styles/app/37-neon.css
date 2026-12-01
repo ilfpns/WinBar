@@ -62,7 +62,8 @@
 
 /* the time wheels */
 [data-theme="neon"] .wheels::before { background: color-mix(in srgb, var(--info) 12%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--info) 40%, transparent); }
-[data-theme="neon"] .wheel button.on { color: #fff; text-shadow: 0 0 10px var(--info); }
+[data-theme="neon"] .wheel { --wheel-strong: #fff; }
+[data-theme="neon"] .wheel button.on { text-shadow: 0 0 10px var(--info); }
 
 /* ---------- buttons and switches */
 [data-theme="neon"] .switch[aria-checked="true"] { box-shadow: 0 0 12px -2px color-mix(in srgb, var(--accent) 70%, transparent); }

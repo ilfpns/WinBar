@@ -17,6 +17,14 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.33',
+    date: '2026-12-01',
+    items: [
+      '시간 휠을 끌 때 칸마다 걸리던 느낌을 없앴어요. 가운데 숫자가 칸을 넘을 때 툭 바뀌지 않고 서서히 커지고 밝아져요',
+      '휠을 놓으면 끌던 속도 그대로 이어서 미끄러지다 칸에 맞춰 멈춰요. 미끄러지는 중에 다시 잡을 수도 있어요',
+    ],
+  },
+  {
     version: '2.32',
     date: '2026-12-01',
     items: [

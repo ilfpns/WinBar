@@ -167,10 +167,11 @@ input.time-field.bad { border-color: var(--danger); animation: tf-shake .3s var(
 .wheel.dragging button { cursor: grabbing; }
 .wheel button {
   display: block; width: 100%; height: var(--wheel-row); padding: 0; border: 0; background: none; cursor: pointer; scroll-snap-align: center;
-  font: 400 16px/1 var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-subtle);
-  transition: color .12s var(--ease-out), transform .12s var(--ease-out);
+  font: 400 16px/1 var(--font-mono); font-variant-numeric: tabular-nums;
+  /* --near (1 in the middle, 0 a row away), set as it turns: it grows and brightens smoothly, not row by row */
+  color: color-mix(in srgb, var(--wheel-strong, var(--text-strong)) calc(var(--near, 0) * 100%), var(--text-subtle));
+  transform: scale(calc(1 + 0.12 * var(--near, 0)));
 }
-.wheel button.on { color: var(--text-strong); transform: scale(1.12); }
 .wheel-colon { font: 400 16px/1 var(--font-mono); color: var(--text-subtle); }
 .wheel-now {
   height: 28px; border: 0; border-radius: 8px; background: rgb(var(--shade) / 0.35); cursor: pointer;
@@ -178,7 +179,7 @@ input.time-field.bad { border-color: var(--danger); animation: tf-shake .3s var(
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
 .wheel-now:hover { background: var(--surface-3); color: var(--text-strong); }
-@media (prefers-reduced-motion: reduce) { .wheel button { transition: none; } .time-pop:popover-open { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .time-pop:popover-open { animation: none; } }
 .times .arrow { display: grid; justify-items: center; align-content: center; gap: 1px; height: 36px; color: var(--text-subtle); }
 .times .arrow .ic { width: 14px; height: 14px; }
 .ed-dur { font: 400 10.5px/1 var(--font-mono); color: var(--text-muted); white-space: nowrap; }

@@ -93,8 +93,10 @@ class WheelPopover {
     /** A mouse is holding the wheel; `dragged`: the press that just ended moved it (so it isn't a click on a row). */
     let held = false;
     let dragged = false;
+    /** The glide after letting go (its frame), 0 when there is none. */
+    let anim = 0;
     const rest = () => {
-      if (held) return;
+      if (held || anim) return;
       box.classList.remove('dragging');
       this.settle(box);
     };
@@ -106,43 +108,73 @@ class WheelPopover {
       this.paint(box);
       later();
     }, { passive: true });
+    const last = box.children.length - 1;
+    /**
+     * Carries on from where it was let go to the row `to`, starting at the speed it was let go with (`v`, px/ms)
+     * and slowing to a stop on the row: no jump from the hand to the glide, no notch at the end.
+     */
+    const glide = (to: number, v: number) => {
+      cancelAnimationFrame(anim);
+      const from = box.scrollTop;
+      const dist = to * ROW - from;
+      // an ease-out cubic starts at 3·dist/dur: the duration that matches the speed of the hand
+      const dur = Math.abs(v) > 0.05 ? Math.min(900, Math.max(180, (3 * Math.abs(dist)) / Math.abs(v))) : Math.min(420, 160 + Math.abs(dist) * 2);
+      const t0 = performance.now();
+      const step = (now: number) => {
+        const p = Math.min(1, (now - t0) / dur);
+        box.scrollTop = from + dist * (1 - (1 - p) ** 3);
+        if (p < 1) {
+          anim = requestAnimationFrame(step);
+          return;
+        }
+        anim = 0;
+        clearTimeout(settle);
+        rest();
+      };
+      anim = requestAnimationFrame(step);
+    };
     // a mouse drags it like a finger does (a touch scrolls it natively); a quick flick carries on a few rows
     box.addEventListener('pointerdown', (e) => {
       if (e.pointerType === 'touch' || e.button !== 0) return;
+      // a press while it glides catches it where it is
+      const caught = anim !== 0;
+      cancelAnimationFrame(anim);
+      anim = 0;
       const y0 = e.clientY;
       const top0 = box.scrollTop;
-      let lastY = y0;
-      let lastT = e.timeStamp;
-      let v = 0;
+      /** The last moments of the hand (time, y): its speed when let go. */
+      const trail: [number, number][] = [[e.timeStamp, y0]];
       held = true;
       dragged = false;
+      if (caught) box.classList.add('dragging');
       const move = (m: PointerEvent) => {
-        if (!dragged && Math.abs(m.clientY - y0) < 4) return;
+        if (!dragged && !caught && Math.abs(m.clientY - y0) < 3) return;
         // held from here on even off the wheel (not before: a plain press stays a click on its row)
         if (!dragged) {
           box.classList.add('dragging');
           box.setPointerCapture(m.pointerId);
         }
         dragged = true;
-        box.scrollTop = top0 - (m.clientY - y0);
-        const dt = m.timeStamp - lastT;
-        if (dt > 0) v = 0.8 * ((m.clientY - lastY) / dt) + 0.2 * v;
-        lastY = m.clientY;
-        lastT = m.timeStamp;
+        box.scrollTop = Math.max(0, Math.min(last * ROW, top0 - (m.clientY - y0)));
+        trail.push([m.timeStamp, m.clientY]);
+        while (trail.length > 2 && m.timeStamp - trail[0]![0] > 100) trail.shift();
       };
       const up = (u: PointerEvent) => {
         box.removeEventListener('pointermove', move);
         box.removeEventListener('pointerup', up);
         box.removeEventListener('pointercancel', up);
         held = false;
-        if (!dragged) return;
+        if (!dragged && !caught) return;
+        const [t1, y1] = trail[trail.length - 1]!;
+        const [t0, yA] = trail[0]!;
         // held still before letting go: no flick
-        if (u.timeStamp - lastT > 80) v = 0;
-        const i = Math.max(0, Math.min(box.children.length - 1, Math.round((box.scrollTop - v * 140) / ROW)));
-        box.scrollTo({ top: i * ROW, behavior: 'smooth' });
-        later();
+        const hand = u.timeStamp - t1 > 60 || t1 === t0 ? 0 : (y1 - yA) / (t1 - t0);
+        const v = -hand;
+        // a flick goes on as far as that speed carries (slowing evenly), then to the nearest row
+        const i = Math.max(0, Math.min(last, Math.round((box.scrollTop + v * Math.abs(v) * 160) / ROW)));
+        glide(i, v);
         // the click that ends the drag isn't a press on a row
-        setTimeout(() => (dragged = false));
+        if (dragged) setTimeout(() => (dragged = false));
       };
       box.addEventListener('pointermove', move);
       box.addEventListener('pointerup', up);
@@ -155,10 +187,17 @@ class WheelPopover {
     return Math.max(0, Math.min(box.children.length - 1, Math.round(box.scrollTop / ROW)));
   }
 
-  /** The row in the middle stands out. */
+  /** The row in the middle stands out, the more the nearer it is to the middle (so a turn has no steps). */
   private paint(box: HTMLElement): void {
     const at = this.index(box);
-    for (const b of box.children) (b as HTMLElement).classList.toggle('on', Number((b as HTMLElement).dataset.i) === at);
+    const mid = box.scrollTop / ROW;
+    for (const el of box.children) {
+      const b = el as HTMLElement;
+      const i = Number(b.dataset.i);
+      b.classList.toggle('on', i === at);
+      const near = Math.max(0, 1 - Math.abs(i - mid));
+      if (near > 0 || b.style.getPropertyValue('--near') !== '0') b.style.setProperty('--near', near.toFixed(3));
+    }
   }
 
   /** A wheel came to rest: its row is the new hour or minute (the other part of the time stays). */
