@@ -17,6 +17,13 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.37',
+    date: '2026-12-02',
+    items: [
+      '시간 휠을 돌리는 동안 시각과 할 일이 바로바로 바뀌어요. 손을 놓을 때까지 기다리지 않아요',
+    ],
+  },
+  {
     version: '2.36',
     date: '2026-12-02',
     items: [

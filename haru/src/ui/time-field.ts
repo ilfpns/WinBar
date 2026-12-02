@@ -108,6 +108,8 @@ class WheelPopover {
     };
     box.addEventListener('scroll', () => {
       this.paint(box);
+      // the time follows the row in the middle as it turns, not only once it stops
+      if (!this.quiet.has(box)) this.follow(box);
       later();
     }, { passive: true });
     const last = box.children.length - 1;
@@ -148,6 +150,8 @@ class WheelPopover {
       const trail: [number, number][] = [[e.timeStamp, y0]];
       held = true;
       dragged = false;
+      // the hand takes over from a turn to the owner's time still settling
+      this.quiet.delete(box);
       if (caught) box.classList.add('dragging');
       const move = (m: PointerEvent) => {
         if (!dragged && !caught && Math.abs(m.clientY - y0) < 3) return;
@@ -202,9 +206,15 @@ class WheelPopover {
     }
   }
 
-  /** A wheel came to rest: its row is the new hour or minute (the other part of the time stays). */
+  /** A wheel came to rest. */
   private settle(box: HTMLElement): void {
-    if (this.quiet.delete(box) || !this.owner) return;
+    if (this.quiet.delete(box)) return;
+    this.follow(box);
+  }
+
+  /** The row in the middle of a wheel is the new hour or minute (the other part of the time stays). */
+  private follow(box: HTMLElement): void {
+    if (!this.owner) return;
     const i = this.index(box);
     const v = this.owner.value;
     const m = box === this.hours ? i * 60 + (v % 60) : Math.floor(v / 60) * 60 + i * STEP;
@@ -226,7 +236,8 @@ class WheelPopover {
     const v = this.owner.value;
     const at: [HTMLElement, number][] = [[this.hours, Math.floor(v / 60)], [this.mins, Math.round((v % 60) / STEP) % (60 / STEP)]];
     for (const [box, i] of at) {
-      if (Math.abs(box.scrollTop - i * ROW) < 1) {
+      // already on that row (or turning through it by hand): left where it is
+      if (this.index(box) === i) {
         this.paint(box);
         continue;
       }
