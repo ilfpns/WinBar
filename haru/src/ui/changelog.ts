@@ -17,6 +17,13 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.36',
+    date: '2026-12-02',
+    items: [
+      '시간 고르는 휠의 분이 5분 단위가 아니라 1분 단위로 돌아가요 (↑ ↓ 키는 그대로 5분씩)',
+    ],
+  },
+  {
     version: '2.35',
     date: '2026-12-01',
     items: [

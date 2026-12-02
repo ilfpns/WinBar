@@ -1,8 +1,10 @@
 import { DAY, hhmm, minutesOf, mod, nowMinutes } from '../timetable/time';
 import { asPopover, hidePop, nativePopover, onPopToggle, showPop } from './popover';
 
-/** The wheel's minutes go by this much; a typed time can be any minute. */
-const STEP = 5;
+/** The minute wheel has every minute. */
+const STEP = 1;
+/** ↑ ↓ in the field nudge the time by this much. */
+const NUDGE = 5;
 /** One row of a wheel, in px (the CSS's --wheel-row). */
 const ROW = 34;
 
@@ -18,7 +20,7 @@ interface Owner {
 }
 
 /**
- * One popover shared by every time field: an hour wheel and a minute wheel (5-minute steps) that scroll and snap,
+ * One popover shared by every time field: an hour wheel and a minute wheel (every minute) that scroll and snap,
  * plus Now. The field itself stays where the typing goes — focus never leaves it while the wheels turn — and the
  * popover lives in the top layer (manual, so pressing the field doesn't toggle it away).
  */
@@ -352,7 +354,7 @@ export function timeField(input: HTMLInputElement, onChange: (m: number) => void
       pop.close();
     } else if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault();
-      const by = e.shiftKey ? 60 : STEP;
+      const by = e.shiftKey ? 60 : NUDGE;
       const base = minutesOf(input.value) ?? committed;
       // off the grid (a typed 9:17): the first step lands on it
       const m = mod(e.key === 'ArrowUp' ? Math.floor(base / by) * by + by : Math.ceil(base / by) * by - by) % DAY;
