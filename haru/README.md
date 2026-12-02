@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.38** (2026-12-02) — 할 일이 옆 할 일로 들어가면 옆 할 일이 줄어듦(`makeRoom`, 저장·다이얼 미리보기 둘 다; 통째로 덮기·가르기는 거절), 크기 조절 뒤 패널 내용 재등장 애니메이션 제거, 왼쪽 패널 크기 손잡이를 잘리는 영역 밖에서 안으로, `lostpointercapture`로 resizing 해제
 - **v2.37** (2026-12-02) — 시간 휠이 도는 동안 가운데 칸이 바뀔 때마다 바로 반영(`follow`), 손으로 돌리는 중엔 같은 칸이면 `sync`가 휠을 당기지 않음
 - **v2.36** (2026-12-02) — 시간 휠의 분을 1분 단위로(`STEP = 1`, 60칸), 입력칸 ↑ ↓는 `NUDGE = 5` 그대로
 - **v2.35** (2026-12-01) — Shift+Enter(줄 끝 공백 두 칸) 줄을 한 줄로: 블록 색·바꾸기가 나뉜 줄 전부에(`ownEnd`), 색 표시는 공백 두 칸 안쪽에, 커서가 공백 두 칸 뒤에 서지 않게(`breakAt`), 중간 Shift+Enter는 앞뒤 연결 유지(빈 줄은 공백만 있는 줄), Enter는 커서 자리에서 깔끔히 둘로, Delete·→·Backspace가 줄바꿈 단위로 동작

@@ -146,6 +146,36 @@ export function overlaps(blocks: readonly Block[], c: Draft): boolean {
   return blocks.some((b) => b.id !== c.id && (mod(c.start - b.start) < b.dur || mod(b.start - c.start) < c.dur));
 }
 
+/**
+ * The tasks a draft runs into give way: one it reaches into from the front loses its start, one it reaches into
+ * from the back loses its end (each keeps the rest). `hit`: a task it would cover whole (or all but a sliver
+ * under SNAP), or cut in two — those don't give way.
+ */
+export function makeRoom(blocks: readonly Block[], d: Draft): { list: Block[]; hit: Block | null } {
+  let hit: Block | null = null;
+  const list = blocks.map((b) => {
+    if (b.id === d.id || hit) return b;
+    const into = mod(b.start - d.start); // how far into the draft the task begins
+    const from = mod(d.start - b.start); // how far into the task the draft begins
+    if (into < d.dur) {
+      // the draft's end runs into it: what's left starts where the draft ends
+      const dur = b.dur - (d.dur - into);
+      if (dur < SNAP) hit = b;
+      return dur < SNAP ? b : { ...b, start: mod(d.start + d.dur), dur };
+    }
+    if (from < b.dur) {
+      // the draft starts inside it: it ends there (a draft that also ends inside it would cut it in two)
+      if (from + d.dur < b.dur || from < SNAP) {
+        hit = b;
+        return b;
+      }
+      return { ...b, dur: from };
+    }
+    return b;
+  });
+  return { list, hit };
+}
+
 /** Free minutes clockwise (fwd) and counter-clockwise (back) from `m` before hitting another block. */
 export function freeAround(blocks: readonly Block[], m: number, excludeId?: string | null): { fwd: number; back: number } {
   const others = blocks.filter((b) => b.id !== excludeId);

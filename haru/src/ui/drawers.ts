@@ -88,6 +88,7 @@ export function mountDrawers(dialWrap: HTMLElement): void {
         grip.removeEventListener('pointermove', move);
         grip.removeEventListener('pointerup', up);
         grip.removeEventListener('pointercancel', up);
+        grip.removeEventListener('lostpointercapture', up);
         document.body.classList.remove('resizing');
         try {
           localStorage.setItem(WIDTHS_KEY, JSON.stringify(widths));
@@ -98,6 +99,8 @@ export function mountDrawers(dialWrap: HTMLElement): void {
       grip.addEventListener('pointermove', move);
       grip.addEventListener('pointerup', up);
       grip.addEventListener('pointercancel', up);
+      // the press got lost without a release (the window lost focus mid-drag): never left resizing, with every slide off
+      grip.addEventListener('lostpointercapture', up);
     });
     grip.addEventListener('dblclick', () => {
       delete widths[d.id];

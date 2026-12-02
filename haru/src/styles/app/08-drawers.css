@@ -82,7 +82,9 @@ body.right-open .drawer-right { transform: none; }
 
 /* the drawer's inner edge: drag to resize */
 .drawer-resize { position: absolute; top: 0; bottom: 0; z-index: 2; width: 10px; cursor: ew-resize; touch-action: none; display: none; }
-.drawer-left .drawer-resize { left: calc(var(--panel-left-w) - 5px); }
+/* the left drawer clips what sticks out of it: its edge's grip stays wholly inside (half of it outside would be the
+   background, whose press pulls the drawer shut) */
+.drawer-left .drawer-resize { left: calc(var(--panel-left-w) - 10px); }
 .drawer-right .drawer-resize { right: calc(var(--panel-right-w) - 5px); }
 body.left-open .drawer-left .drawer-resize, body.right-open .drawer-right .drawer-resize { display: block; }
 .drawer-resize::after {
@@ -93,4 +95,3 @@ body.left-open .drawer-left .drawer-resize, body.right-open .drawer-right .drawe
 /* while resizing, everything follows the edge directly */
 body.resizing { cursor: ew-resize; }
 body.resizing :is(.drawer, .dial-wrap, .calendar-view, .globe-wrap) { transition: none; }
-body.resizing .panel > * { animation: none; }

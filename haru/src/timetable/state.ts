@@ -1,5 +1,5 @@
 import { DAY, SNAP, hhmm, mod } from './time';
-import { type Block, type Category, type Draft, blocksGone, labelOf, loadBlocks, newId, overlaps, sameTask, saveBlocks, setBlocksGone, type Status, STATUSES, statusOf, withStatus } from './model';
+import { type Block, type Category, type Draft, blocksGone, labelOf, loadBlocks, makeRoom, newId, overlaps, sameTask, saveBlocks, setBlocksGone, type Status, STATUSES, statusOf, withStatus } from './model';
 import { markGone } from '../storage/gone';
 
 export interface DragState {
@@ -253,10 +253,12 @@ export function commitDraft(): string | null {
   const d = state.draft;
   if (!d) return null;
   if (d.dur <= 0 || d.dur >= DAY) return 'Start and end are the same';
-  if (overlaps(state.blocks, d)) return overlapMessage(d);
+  // the tasks it runs into give way (shortened, never dropped or cut in two)
+  const room = makeRoom(state.blocks, d);
+  if (room.hit) return `Overlaps ${labelOf(room.hit)} ${hhmm(room.hit.start)}–${hhmm(room.hit.start + room.hit.dur)}`;
   const block = toBlock(d, d.id ?? newId());
   committing = true;
-  setState({ blocks: [...state.blocks.filter((b) => b.id !== block.id), block], draft: null });
+  setState({ blocks: [...room.list.filter((b) => b.id !== block.id), block], draft: null });
   committing = false;
   savedListeners.forEach((fn) => fn(block));
   if (d.id === null) announceAdded();

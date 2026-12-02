@@ -1,6 +1,6 @@
 import { DAY, SNAP, formatDuration, hhmm, mod, nowMinutes, snap } from './time';
 import { R_IN, R_MID, R_OUT, angleOf, arcPath, pointAt, polarOf, sectorPath, setRing } from './geometry';
-import { type Block, type Draft, type Status, blockAt, blocksInRange, contains, freeAround, labelOf, passedOf, progressOf, statusOf } from './model';
+import { type Block, type Draft, type Status, blockAt, blocksInRange, contains, freeAround, labelOf, makeRoom, passedOf, progressOf, statusOf } from './model';
 import { clearSelection, closeDraft, onCancelled, onRemoved, onSaved, openDraft, select, setState, state, subscribe, toggleSelected } from './state';
 import { centeredText, svgEl } from './svg';
 import { createOrb } from './orb';
@@ -96,8 +96,9 @@ export function mountDial(svg: SVGSVGElement): Dial {
   /** Stored blocks, with the one being edited swapped for its live draft. */
   function visibleBlocks(): (Block | Draft)[] {
     const { blocks, draft } = state;
-    const rest = draft ? blocks.filter((b) => b.id !== draft.id) : blocks;
-    return draft ? [...rest, draft] : rest;
+    if (!draft) return blocks;
+    // the tasks the draft runs into show already shortened, as saving will leave them
+    return [...makeRoom(blocks, draft).list.filter((b) => b.id !== draft.id), draft];
   }
 
   // status as of the last paint (the task open in the editor counts as its draft, so picking a status there plays
