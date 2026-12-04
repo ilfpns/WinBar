@@ -17,6 +17,14 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.39',
+    date: '2026-12-04',
+    items: [
+      '새 테마 Moss: 올리브빛 밤하늘에 별이 흩뿌려진 배경, 고정폭 글꼴, 산호색 강조. 설정 → 모양 또는 ⌘K에서 고를 수 있어요',
+      'Moss에서는 왼쪽 패널의 페이지 목록이 눈금자처럼 보이고, 마우스를 올린 줄로 테두리의 점이 미끄러져 가며 그 줄이 살짝 앞으로 나와요',
+    ],
+  },
+  {
     version: '2.38',
     date: '2026-12-02',
     items: [

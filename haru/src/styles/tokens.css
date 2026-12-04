@@ -324,3 +324,54 @@
   --radius-sm: 12px;
   --radius-panel: 28px;
 }
+
+/* ---------- moss theme: a quiet olive-charcoal night, dusted with stars, mono type, one warm coral for what's
+   live. A dark theme; the tokens here, the rest (the overview's ruler and its knob) in styles/app/40-moss.css */
+:root[data-theme="moss"] {
+  --ink: 236 240 226;
+  --shade: 0 0 0;
+  --bg: #161916;
+  /* night sky: stars in two sizes over the olive dark, a coral glow at the top-left and a dusk one at the
+     bottom-right, like light from a nebula (all still: nothing here animates) */
+  --stars: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='520' height='520' fill='%23f4f1e6'><circle cx='299' cy='451' r='0.64' fill-opacity='0.33'/><circle cx='472' cy='425' r='0.69' fill-opacity='0.34'/><circle cx='385' cy='489' r='0.65' fill-opacity='0.73'/><circle cx='459' cy='314' r='0.82' fill-opacity='0.3'/><circle cx='20' cy='501' r='0.68' fill-opacity='0.6'/><circle cx='134' cy='428' r='0.95' fill-opacity='0.4'/><circle cx='91' cy='375' r='0.55' fill-opacity='0.36'/><circle cx='291' cy='443' r='0.96' fill-opacity='0.39'/><circle cx='477' cy='106' r='0.51' fill-opacity='0.38'/><circle cx='232' cy='31' r='0.63' fill-opacity='0.43'/><circle cx='298' cy='68' r='0.77' fill-opacity='0.7'/><circle cx='510' cy='342' r='1.02' fill-opacity='0.54'/><circle cx='73' cy='18' r='0.51' fill-opacity='0.71'/><circle cx='365' cy='501' r='0.52' fill-opacity='0.57'/><circle cx='251' cy='380' r='0.74' fill-opacity='0.75'/><circle cx='39' cy='284' r='1.05' fill-opacity='0.7'/><circle cx='383' cy='366' r='1.09' fill-opacity='0.71'/><circle cx='183' cy='356' r='1.18' fill-opacity='0.69'/><circle cx='217' cy='411' r='1.15' fill-opacity='0.54'/><circle cx='325' cy='199' r='0.94' fill-opacity='0.55'/><circle cx='42' cy='332' r='1.24' fill-opacity='0.69'/><circle cx='379' cy='202' r='1.05' fill-opacity='0.54'/></svg>");
+  --backdrop:
+    var(--stars),
+    var(--noise),
+    radial-gradient(100vmax 75vmax at 0% 0%, rgba(232, 102, 63, 0.10) 0%, rgba(232, 102, 63, 0.045) 30%, rgba(232, 102, 63, 0.015) 55%, transparent 75%),
+    radial-gradient(90vmax 70vmax at 100% 100%, rgba(132, 97, 204, 0.10) 0%, rgba(132, 97, 204, 0.04) 35%, rgba(236, 143, 180, 0.015) 60%, transparent 80%),
+    var(--bg);
+  --sheet: linear-gradient(180deg, #313630, #2a2e29);
+  --sheet-solid: #2b2f2a;
+  --card-bg: #262a25;
+  --slice: #2f342e; --slice-sel: #3d433b; --slice-gap: #1b1e1b; --slice-base: #232722;
+  --disk: #1e211d;
+  --surface-2: rgba(230, 238, 220, 0.06);
+  --surface-3: rgba(230, 238, 220, 0.12);
+  --line: #343a33;
+  --line-strong: #464d44;
+  --glass-fill: linear-gradient(180deg, rgba(51, 56, 50, 0.95) 0%, rgba(45, 49, 44, 0.96) 60%, rgba(41, 45, 40, 0.97) 100%);
+  --glass-edge: rgba(230, 240, 220, 0.08);
+  --glass-shine: inset 0 1px 0 rgba(255, 255, 240, 0.06);
+  --glass-drop: 0 24px 60px -16px rgba(0, 0, 0, 0.6), 0 2px 6px rgba(0, 0, 0, 0.25);
+  /* flecks: the sheets are dusted with the same tiny stars */
+  --noise: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220' fill='%23f4f1e6'><circle cx='100' cy='123' r='0.67' fill-opacity='0.21'/><circle cx='112' cy='129' r='0.41' fill-opacity='0.22'/><circle cx='139' cy='174' r='0.38' fill-opacity='0.18'/><circle cx='20' cy='178' r='0.59' fill-opacity='0.13'/><circle cx='216' cy='212' r='0.58' fill-opacity='0.24'/><circle cx='35' cy='3' r='0.53' fill-opacity='0.13'/><circle cx='42' cy='53' r='0.36' fill-opacity='0.21'/><circle cx='97' cy='185' r='0.53' fill-opacity='0.25'/><circle cx='110' cy='146' r='0.51' fill-opacity='0.18'/><circle cx='219' cy='219' r='0.64' fill-opacity='0.26'/><circle cx='69' cy='51' r='0.45' fill-opacity='0.13'/><circle cx='169' cy='88' r='0.65' fill-opacity='0.2'/><circle cx='211' cy='186' r='0.35' fill-opacity='0.16'/><circle cx='200' cy='103' r='0.69' fill-opacity='0.2'/><circle cx='16' cy='138' r='0.62' fill-opacity='0.17'/><circle cx='19' cy='73' r='0.69' fill-opacity='0.27'/><circle cx='26' cy='54' r='0.39' fill-opacity='0.13'/><circle cx='175' cy='39' r='0.55' fill-opacity='0.21'/><circle cx='42' cy='161' r='0.4' fill-opacity='0.25'/><circle cx='26' cy='93' r='0.42' fill-opacity='0.17'/><circle cx='214' cy='177' r='0.46' fill-opacity='0.3'/><circle cx='46' cy='87' r='0.65' fill-opacity='0.25'/><circle cx='22' cy='218' r='0.42' fill-opacity='0.17'/><circle cx='170' cy='72' r='0.45' fill-opacity='0.13'/><circle cx='20' cy='128' r='0.44' fill-opacity='0.24'/><circle cx='82' cy='100' r='0.69' fill-opacity='0.22'/></svg>");
+  --well: rgba(0, 0, 0, 0.16);
+  --well-border: rgba(230, 240, 220, 0.06);
+  --gray-btn: rgba(230, 240, 220, 0.08);
+  --gray-btn-hover: rgba(230, 240, 220, 0.14);
+  --popover: #2b2f2a;
+
+  --text: #c9ccc1;
+  --text-strong: #eef0e8;
+  --text-muted: #8f9489;
+  --text-subtle: #61675d;
+
+  --accent: #e8663f;
+  --chart-bar: #d4603c;
+  --info: #7fa7b9;
+  --danger: #e2513c;
+  --status-doing: #d9a54c;
+
+  --font-sans: "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, monospace;
+  --radius-panel: 16px;
+}

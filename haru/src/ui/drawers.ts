@@ -224,6 +224,25 @@ export function mountDrawers(dialWrap: HTMLElement): void {
     dialWrap.style.setProperty('--dial-s', scale.toFixed(4));
   }
 
+  // the overview's page list: a knob on its edge goes to the row under the pointer (or in focus), and back to the
+  // current page when it leaves. Kept up in every theme; only Moss shows it (styles/app/40-moss.css)
+  const nav = document.querySelector<HTMLElement>('#panel-left .nav')!;
+  const knob = document.createElement('span');
+  knob.className = 'nav-knob';
+  knob.setAttribute('aria-hidden', 'true');
+  nav.append(knob);
+  const aim = (target: EventTarget | null) => {
+    const hit = target instanceof Element ? target.closest<HTMLElement>('.nav-item') : null;
+    // a page switched off in Features has no row to go to
+    const row = hit?.offsetParent ? hit : nav.querySelector<HTMLElement>('.nav-item[aria-current="page"]');
+    for (const n of nav.querySelectorAll('.nav-item')) n.classList.toggle('aimed', n === row && n === hit);
+    if (row?.offsetParent) nav.style.setProperty('--knob-y', `${row.offsetTop + row.offsetHeight / 2}px`);
+  };
+  nav.addEventListener('pointerover', (e) => aim(e.target));
+  nav.addEventListener('pointerleave', () => aim(null));
+  nav.addEventListener('focusin', (e) => aim(e.target));
+  nav.addEventListener('focusout', () => aim(null));
+
   let last = '';
   let settle = 0;
   /** Drawers sliding away with the page they belong to (kept on screen until the slide ends). */
@@ -250,6 +269,7 @@ export function mountDrawers(dialWrap: HTMLElement): void {
     for (const t of rail.querySelectorAll('button[data-drawer]')) t.setAttribute('aria-expanded', String(leftOpen));
     // the rail sits under the open panel: out of the tab order while covered
     rail.inert = leftOpen;
+    if (leftOpen) aim(null);
     if (key === last) return;
     last = key;
     // pause busy decorations for the length of the slide so every frame stays cheap

@@ -1,0 +1,40 @@
+/* ---------- moss theme: tokens in tokens.css (:root[data-theme="moss"]); here the overview's page list as a ruler.
+   Every page hangs off a short tick; a knob runs along the panel's edge to the row the pointer is on (back to the
+   current page when it leaves) and that row steps out, its tick drawn longer. Transform only, on the compositor. */
+.nav-knob { display: none; }
+[data-theme="moss"] {
+  --knob-ease: cubic-bezier(.3, 1.45, .45, 1);
+}
+[data-theme="moss"] .nav { position: relative; gap: 2px; padding-left: 14px; }
+[data-theme="moss"] .nav-item {
+  height: 36px; padding: 0 10px; border-radius: 10px; font-size: 13px; font-weight: 400; letter-spacing: .01em;
+  transition: transform .42s var(--knob-ease), color var(--dur-fast) var(--ease-out);
+}
+[data-theme="moss"] .nav-item:hover, [data-theme="moss"] .nav-item[aria-current="page"] { background: none; box-shadow: none; }
+[data-theme="moss"] .nav-item .ic { width: 15px; height: 15px; opacity: .7; transition: opacity var(--dur-fast) var(--ease-out); }
+/* the tick: it starts at the same x however far its row stepped out */
+[data-theme="moss"] .nav-item::before {
+  content: ""; position: absolute; left: -12px; top: 50%; bottom: auto; width: 7px; height: 1px; border-radius: 0;
+  background: var(--line-strong); box-shadow: none;
+  transition: width .42s var(--knob-ease), left .42s var(--knob-ease), background-color var(--dur-fast) var(--ease-out);
+}
+[data-theme="moss"] .nav-item.aimed { transform: translate3d(12px, 0, 0); color: var(--text-strong); }
+[data-theme="moss"] .nav-item.aimed::before { left: -24px; width: 18px; background: var(--text-muted); }
+[data-theme="moss"] .nav-item.aimed .ic, [data-theme="moss"] .nav-item[aria-current="page"] .ic { opacity: 1; }
+[data-theme="moss"] .nav-item[aria-current="page"] { color: var(--text-strong); }
+[data-theme="moss"] .nav-item[aria-current="page"] .ic { color: var(--accent); }
+/* the knob: a coral bead with a white rim, sliding with a little overshoot */
+[data-theme="moss"] .nav-knob {
+  display: block; position: absolute; left: -4px; top: 0; width: 12px; height: 12px; border-radius: 50%; pointer-events: none;
+  background: radial-gradient(circle, #fff 0 1.5px, var(--accent) 2.5px);
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.85), 0 3px 10px rgba(0, 0, 0, 0.45), 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+  transform: translate3d(0, calc(var(--knob-y, 18px) - 6px), 0);
+  transition: transform .5s var(--knob-ease);
+}
+/* the panel's other labels in the same quiet mono */
+[data-theme="moss"] .brand-name { font-weight: 500; letter-spacing: .02em; }
+[data-theme="moss"] .greeting { letter-spacing: -.03em; }
+[data-theme="moss"].calm :is(.nav-item, .nav-item::before, .nav-knob) { transition: none; }
+@media (prefers-reduced-motion: reduce) {
+  [data-theme="moss"] :is(.nav-item, .nav-item::before, .nav-knob) { transition: none; }
+}
