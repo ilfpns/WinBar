@@ -1,0 +1,1 @@
+export{t as CHANGELOG,n as mountChangelog}from"./changelog-B2_UZzyr.js";

@@ -1,0 +1,1 @@
+export{t as mountWords}from"./words-NFMxDOLv.js";
