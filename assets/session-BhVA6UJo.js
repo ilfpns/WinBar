@@ -1,0 +1,1 @@
+var e=null,t=new Set,n=()=>e;function r(e){t.add(e)}function i(n){e=n,t.forEach(e=>e(n))}function a(e,t=`acct-avatar`){let n=document.createElement(`span`);if(n.className=t,e.photo){let t=document.createElement(`img`);t.src=e.photo,t.alt=``,t.referrerPolicy=`no-referrer`,n.append(t)}else n.textContent=(e.name.trim()[0]??`?`).toUpperCase();return n}export{i,r as n,n as r,a as t};

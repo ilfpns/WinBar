@@ -1,0 +1,1 @@
+var e=()=>{try{return localStorage.getItem(`haru:lang`)===`ko`?`ko`:`en`}catch{return`en`}};export{e as t};
