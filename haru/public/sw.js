@@ -1,6 +1,8 @@
 /**
  * Haru's service worker: what makes the installed app open fast and without a connection.
- * - The page: from the network first (so a deploy shows on the next open), the kept copy when offline.
+ * - The page: the kept copy at once (waiting on the server cost a third of a second on every open), fetched again
+ *   behind it; a deploy is found by that same visit (the new worker installs and the "new version" card offers it),
+ *   and with no copy yet, from the network.
  * - The build's own files (assets/, names change every build): kept at install, then from the cache.
  * - Data and everything else on this site: network first, the last copy when offline.
  * Other sites (Firebase, fonts) go straight to the network.
@@ -57,27 +59,27 @@ self.addEventListener('fetch', (e) => {
   const scope = new URL(self.registration.scope);
 
   if (req.mode === 'navigate') {
+    // asked of the server each time (a 304 when unchanged), not the browser's HTTP cache, which may hand back the
+    // page of the last deploy for up to 10 minutes; kept for the next open
+    const net = fresh(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }), 30000);
+    // the copy is taken before anything reads the answer (this runs first), and the worker stays up until it is kept
+    e.waitUntil(net.then((res) => {
+      if (!res.ok) return undefined;
+      const copy = res.clone();
+      return caches.open(CACHE).then((c) => c.put('./', copy));
+    }).catch(() => {}));
     e.respondWith((async () => {
-      const kept = await caches.match('./');
-      try {
-        // asked of the server each time (a 304 when unchanged), not the browser's HTTP cache, which may hand back
-        // the page of the last deploy for up to 10 minutes
-        const res = await fresh(new Request(req.url, { cache: 'no-cache', credentials: 'same-origin' }), kept ? 4000 : 30000);
-        if (res.ok) {
-          const copy = res.clone();
-          caches.open(CACHE).then((c) => c.put('./', copy));
-        }
-        return res;
-      } catch {
-        return kept ?? Response.error();
-      }
+      const kept = await caches.match('./', { cacheName: CACHE });
+      return kept ?? net.catch(() => Response.error());
     })());
     return;
   }
 
   if (url.pathname.startsWith(new URL('assets/', scope).pathname)) {
     e.respondWith((async () => {
-      const hit = await caches.match(req);
+      // this build's own cache only (looking through every cache is slower, and the files are only ever in this one)
+      const cache = await caches.open(CACHE);
+      const hit = await cache.match(req);
       if (hit) return hit;
       const res = await fetch(req);
       if (res.ok) {
