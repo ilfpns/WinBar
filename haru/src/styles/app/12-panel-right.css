@@ -10,7 +10,7 @@
 #list li.edit-slot[hidden] { display: none; }
 @keyframes ed-in { from { opacity: 0; transform: translate3d(0, -4px, 0); } }
 .editor-head .ed-close {
-  display: grid; place-items: center; width: 26px; height: 26px; margin: -4px -4px -4px auto; padding: 0;
+  display: grid; place-items: center; width: 26px; height: 26px; margin: -4px 0 -4px auto; padding: 0;
   border: 0; border-radius: 8px; background: none; color: var(--text-subtle); cursor: pointer;
   transition: background-color var(--dur-fast) var(--ease-out), color var(--dur-fast) var(--ease-out);
 }
@@ -262,7 +262,7 @@ input.time-field.bad { border-color: var(--danger); animation: tf-shake .3s var(
 .sum-line { display: flex; align-items: baseline; gap: 8px; }
 .sum-line strong { font: 500 13px/1 var(--font-sans); color: var(--text-strong); }
 .sum-line .meta { text-transform: none; letter-spacing: 0; font-variant-numeric: tabular-nums; margin-left: auto; }
-.sum-line .sum-review { width: 24px; height: 24px; margin: -6px -6px -6px 0; align-self: center; }
+.sum-line .sum-review { width: 24px; height: 24px; margin: -6px 0; align-self: center; }
 .sum-line .sum-review .ic { width: 14px; height: 14px; }
 .sum-bar { height: 4px; border-radius: 4px; overflow: hidden; background: rgb(var(--ink) / 0.07); }
 .sum-bar i { display: block; height: 100%; border-radius: inherit; background: var(--accent); transform-origin: left; transition: transform .5s var(--ease-out); }

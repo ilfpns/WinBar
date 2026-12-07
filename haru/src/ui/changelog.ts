@@ -17,6 +17,13 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.43',
+    date: '2026-12-07',
+    items: [
+      '오른쪽 패널의 하루 요약 옆 리뷰 버튼과 할 일 편집 창의 × 버튼이 가장자리에서 잘리던 것을 고쳤어요',
+    ],
+  },
+  {
     version: '2.42',
     date: '2026-12-07',
     items: [
