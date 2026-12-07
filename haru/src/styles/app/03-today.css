@@ -291,10 +291,10 @@ body.drawer-moving :is(.panel, .drawer-tab) { backdrop-filter: none; }
 }
 .icon-btn:hover { background: var(--gray-btn-hover); color: var(--text-strong); }
 
-/* an empty day: the ring shows how a task is made (timetable/dial.ts renderEmpty) */
+/* an empty day: the ring shows how a task is made, twice, then holds still (timetable/dial.ts renderEmpty) */
 .layer-empty { pointer-events: none; }
-.empty-sweep { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; opacity: .45; animation: empty-sweep 2.6s var(--ease-out) 4; }
-.empty-dot { fill: var(--accent); opacity: .9; animation: empty-dot 2.6s ease-in-out 4; }
+.empty-sweep { fill: none; stroke: var(--accent); stroke-width: 10; stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: 0; opacity: .45; animation: empty-sweep 2.6s var(--ease-out) 2; }
+.empty-dot { fill: var(--accent); opacity: .9; animation: empty-dot 2.6s ease-in-out 2; }
 .empty-hint { fill: var(--text-muted); font: 500 22px var(--font-sans); animation: empty-fade .6s var(--ease-out) both; }
 @keyframes empty-sweep { 0%, 10% { stroke-dashoffset: 100; opacity: .75; } 60% { stroke-dashoffset: 0; opacity: .75; } 85%, 100% { stroke-dashoffset: 0; opacity: 0; } }
 @keyframes empty-dot { 0%, 10% { transform: scale(1); } 5% { transform: scale(1.35); } }

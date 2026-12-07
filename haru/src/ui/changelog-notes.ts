@@ -14,6 +14,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.46',
+    date: '2026-12-07',
+    items: [
+      '빈 하루의 링 안내 애니메이션은 두 번, 레일의 지금 페이지 숨쉬기도 두 번만 하고 멈춰요 (켠 직후에도 CPU 1% 미만)',
+    ],
+  },
+  {
     version: '2.45',
     date: '2026-12-07',
     items: [

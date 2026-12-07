@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.46** (2026-12-07) — `.empty-sweep`·`.empty-dot` 4→2회, `rail-breathe` 3→2회 (켠 직후 15초 CPU 약 1.0% → 0.8%)
 - **v2.45** (2026-12-07) — `orb.ts` 숨쉬기 감쇠를 실제 프레임 간격으로(64ms 상한 때문에 2배 느렸음)·`BREATH_GONE` 0.02, Geist 글꼴을 `wght@400..700` 한 범위로(파일 한 번, 진짜 굵기), 쓰지 않는 채팅 CSS 제거, Terminal `.btn-solid` 초록·점선 포커스 제거
 - **v2.44** (2026-12-07) — 패치 노트를 `ui/changelog-notes.ts`로, 투어 글을 `ui/tour-steps.ts`로 떼어 필요할 때만 받음(시작 시 `VERSION`만, 빌드가 두 버전 일치를 검사), Terminal의 `.card-title`·`.palette-group` 대괄호와 `.set-title`·`.cal-title h1`의 `#`, 안쪽 점선 포커스, `pwa.ts`의 등록 없음 처리
 - **v2.43** (2026-12-07) — `.sum-review`, `.ed-close`의 오른쪽 음수 여백 제거(스크롤 상자에 잘림)
