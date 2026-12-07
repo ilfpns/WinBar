@@ -14,6 +14,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.50',
+    date: '2026-12-08',
+    items: [
+      'Terminal 테마: 다이얼 가운데 % 원이 꽉 찬 형광 초록 대신 어두운 원에 초록 테두리와 초록 글자로 보여요 (마우스를 올리거나 끌 때는 전처럼 할 일 색)',
+    ],
+  },
+  {
     version: '2.49',
     date: '2026-12-08',
     items: [

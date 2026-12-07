@@ -5,7 +5,7 @@ import { icon } from './icons';
  * 패치노트 자체는 changelog-notes.ts에 있고, 처음 열거나 검색할 때 받는다.
  */
 /** 지금 버전: changelog-notes.ts 맨 위 항목과 같아야 한다 (다르면 빌드가 멈춘다). */
-export const VERSION = '2.49';
+export const VERSION = '2.50';
 
 const SEEN_KEY = 'haru:changelog-version';
 const seen = (): string => {

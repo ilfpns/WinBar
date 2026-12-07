@@ -65,3 +65,8 @@
 @media (prefers-reduced-motion: reduce) {
   [data-theme="terminal"] .greeting > span:not(.greet-streaks)::after { animation: none; }
 }
+
+/* the dial's centre at rest (the day's %): a dark disc with a green rim and green figures, not a solid green one
+   (the signal green, filled, outshone the whole ring). Hovered or dragged it takes the task's colour as before. */
+[data-theme="terminal"] #orb-layer .orb-core[style*="--accent"] { fill: var(--bg) !important; stroke: var(--accent); stroke-width: 1.5; }
+[data-theme="terminal"] #orb-layer .orb-core[style*="--accent"] + .orb-pct { fill: var(--accent) !important; }
