@@ -1,0 +1,1 @@
+export{t as mountWords}from"./words-BeF2GVHt.js";
