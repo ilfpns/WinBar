@@ -79,3 +79,5 @@
 [data-theme="terminal"] .cal-cell.sel { background: rgb(var(--ink) / 0.05); }
 [data-theme="terminal"] .set-nav button[aria-current="true"] { background: rgb(var(--ink) / 0.06); }
 [data-theme="terminal"] .set-nav button[aria-current="true"]::after { box-shadow: none; }
+/* the streak chip under the greeting: a rim only, no green wash */
+[data-theme="terminal"] .greet-streak { background: none; }
