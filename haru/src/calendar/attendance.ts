@@ -103,8 +103,13 @@ export function createAttendance(): Attendance {
       mon.setDate(d.getDate() + w * 7);
       if (mon.getDate() <= 7) {
         const l = document.createElement('span');
-        // over four weeks (one cell is too narrow for the name), fewer at the right edge
-        l.style.gridColumn = `${w + 1} / span ${Math.min(4, WEEKS - w)}`;
+        // over four weeks (one cell is too narrow for the name); at the right edge, the last four, ending there
+        // (fewer would cut the name off)
+        if (WEEKS - w >= 4) l.style.gridColumn = `${w + 1} / span 4`;
+        else {
+          l.style.gridColumn = `${WEEKS - 3} / span 4`;
+          l.style.textAlign = 'right';
+        }
         l.textContent = mon.toLocaleDateString('en-US', { month: 'short' });
         labels.push(l);
       }

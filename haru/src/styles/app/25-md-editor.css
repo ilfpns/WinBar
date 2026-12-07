@@ -166,7 +166,7 @@ md-editor .md-l:is(.col-start, .col-end).active .mk-col { font: 400 11px/1.6 var
 :is(md-editor, .md-view) .md-c[data-c="blue"] { color: #5f9ee6; }
 :is(md-editor, .md-view) .md-c[data-c="purple"] { color: #a884e0; }
 :is(md-editor, .md-view) .md-c[data-c="pink"] { color: #e07fb0; }
-:root:is([data-theme="light"], [data-theme="terminal"]) :is(md-editor, .md-view) .md-c[data-c="yellow"] { color: #b38f12; }
+:root[data-theme="light"] :is(md-editor, .md-view) .md-c[data-c="yellow"] { color: #b38f12; }
 /* the new callout kinds */
 md-editor .md-l.callout:has(.md-callout-ic[data-kind="success"]), .md-callout[data-kind="success"] { background: color-mix(in srgb, #4fbf7a 12%, transparent); }
 md-editor .md-l.callout:has(.md-callout-ic[data-kind="danger"]), .md-callout[data-kind="danger"] { background: color-mix(in srgb, #e5675c 13%, transparent); }

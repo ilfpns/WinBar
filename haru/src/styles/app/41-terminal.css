@@ -3,50 +3,66 @@
    whatever the pointer is on is marked with the signal green, like a highlighter (at once: no fades). */
 [data-theme="terminal"] ::selection { background: var(--signal); color: #111; }
 [data-theme="terminal"] body { font-weight: 500; }
+[data-theme="terminal"] :is(input, textarea, md-editor, [contenteditable]) { caret-color: var(--signal); }
+[data-theme="terminal"] { scrollbar-color: var(--line-strong) transparent; }
+[data-theme="terminal"] :focus-visible { outline: 1px dashed var(--accent); outline-offset: 2px; }
+/* section labels as [ NOW ] */
+[data-theme="terminal"] .section-head > span:first-child { gap: 0; }
+[data-theme="terminal"] .section-head > span:first-child::before { content: "[ "; white-space: pre; width: auto; height: auto; background: none; color: var(--text-subtle); }
+[data-theme="terminal"] .section-head > span:first-child::after { content: " ]"; white-space: pre; color: var(--text-subtle); }
+[data-theme="terminal"] .section:first-of-type .section-head > span:first-child::before { background: none; }
 
-/* the overview: a bold name with a green full stop over a 2px rule, like a terminal page's header */
-[data-theme="terminal"] .brand { padding-bottom: 12px; border-bottom: 2px solid #111; height: auto; }
-[data-theme="terminal"] .brand-mark { border-radius: 0; background: none; box-shadow: inset 0 0 0 1.5px #111; color: #111; }
-[data-theme="terminal"] .brand-name { font-weight: 800; letter-spacing: .02em; text-transform: uppercase; }
+/* the overview: a bold name with a green full stop over a dashed rule, like a terminal page's header */
+[data-theme="terminal"] .brand { padding-bottom: 12px; border-bottom: 1px dashed var(--line-strong); height: auto; }
+[data-theme="terminal"] .brand-mark { border-radius: 0; background: none; box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+[data-theme="terminal"] .brand-name { font-weight: 500; letter-spacing: .02em; text-transform: uppercase; }
 [data-theme="terminal"] .brand-name::after { content: "."; color: var(--signal); }
 
 /* pages as ./paths; the current one as the prompt's > */
 [data-theme="terminal"] .nav { gap: 0; }
 [data-theme="terminal"] .nav-item {
-  height: 32px; padding: 0 8px; gap: 0; border-radius: 0; font-size: 13.5px; font-weight: 800; color: #111; transition: none;
+  height: 32px; padding: 0 8px; gap: 0; border-radius: 0; font-size: 13.5px; font-weight: 500; color: var(--text); transition: none;
 }
 [data-theme="terminal"] .nav-item .ic { display: none; }
 [data-theme="terminal"] .nav-item::before, [data-theme="terminal"] .nav-item[aria-current="page"]::before {
   content: "./"; position: static; width: auto; height: auto; border-radius: 0; background: none; box-shadow: none; color: var(--text-muted);
 }
-[data-theme="terminal"] .nav-item[aria-current="page"] { background: none; box-shadow: none; }
+[data-theme="terminal"] .nav-item[aria-current="page"] { background: none; box-shadow: none; color: var(--text-strong); }
 [data-theme="terminal"] .nav-item[aria-current="page"]::before { content: "> "; white-space: pre; color: var(--accent); }
 [data-theme="terminal"] .nav-item:hover, [data-theme="terminal"] .nav-item:focus-visible { background: var(--signal); color: #111; outline: none; }
 [data-theme="terminal"] .nav-item:hover::before { color: #111; }
 [data-theme="terminal"] .rail-btn[aria-current="page"]::before { border-radius: 0; box-shadow: none; }
 
 /* the greeting is a prompt: $ in front, the block cursor blinking after it */
-[data-theme="terminal"] .greeting { font-weight: 800; letter-spacing: 0; font-size: clamp(22px, 2.1vw, 32px); }
+[data-theme="terminal"] .greeting { font-weight: 500; letter-spacing: 0; font-size: clamp(22px, 2.1vw, 32px); }
 [data-theme="terminal"] .greeting-mark { display: none; }
-[data-theme="terminal"] .greeting > span:not(.greet-streaks)::before { content: "$ "; white-space: pre; }
+[data-theme="terminal"] .greeting > span:not(.greet-streaks)::before { content: "haru:~$ "; white-space: pre; color: var(--accent); font-weight: 500; }
 [data-theme="terminal"] .greeting > span:not(.greet-streaks)::after {
   content: ""; display: inline-block; width: .55em; height: 1em; margin-left: .2em; vertical-align: -.15em;
-  background: var(--signal); animation: term-blink 1.06s steps(1) infinite;
+  /* it blinks a few times as the page comes up, then stays lit: a blink that never stops keeps the screen busy */
+  background: var(--signal); animation: term-blink 1.06s steps(1) 4;
 }
 @keyframes term-blink { 50% { opacity: 0; } }
 
-/* page titles as # headings over a 2px rule */
-[data-theme="terminal"] .pg-head { padding-bottom: 12px; border-bottom: 2px solid #111; }
-[data-theme="terminal"] .pg-head h1 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 800; letter-spacing: 0; }
-[data-theme="terminal"] .pg-head h1::before { content: "# "; white-space: pre; color: var(--text-muted); }
+/* page titles as # headings over a dashed rule */
+[data-theme="terminal"] .pg-head { padding-bottom: 12px; border-bottom: 1px dashed var(--line-strong); }
+[data-theme="terminal"] .pg-head h1 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 500; letter-spacing: 0; }
+[data-theme="terminal"] .pg-head h1::before { content: "# "; white-space: pre; color: var(--accent); }
 
-/* panels: square sheets with a hairline, no blur; cards, fields, buttons and cells square too (round things,
+/* panels: square sheets with a hairline (their blur stays: over a solid fill it shows nothing, and the layers it
+   makes keep the dial's animations from repainting the whole screen); cards, fields, buttons and cells square too (round things,
    like the day's rings and the switches, stay round) */
 [data-theme="terminal"] :is(.glass-card, .card, .cal-main, .cal-day, .cal-cell, .news-top, .news-filters, .news-week,
   .news-hot-lead, .lib-stage, .lib-kind-tile, .a-reader, .ins-tile, .ins-col, .today-views, .today-view, .rail-btn,
   .btn-solid, .btn-sm, .btn-accent, .att-check, .w-btn, .w-front, .w-back, .gate-card, .empty-ic, .jt-none-ic, .j-list,
-  .pop-menu, .drawer-tab, .greet-streak, input, textarea, kbd) { border-radius: 0; }
-[data-theme="terminal"] :is(.panel, .drawer-tab, .rail, .glass-card, .pop-menu) { -webkit-backdrop-filter: none; backdrop-filter: none; }
+  .pop-menu, .drawer-tab, .greet-streak, input, textarea, kbd, .settings, .set-card, .set-nav button, .set-seg, .seg,
+  .seg button, .btn-ghost, .peek-btn, .peek-bar, dialog) { border-radius: 0; }
+/* no glows: a lit thing is just green */
+[data-theme="terminal"] :is(.btn-accent, .btn-solid, .set-nav button[aria-current="true"]::after, .nav-item::before) { box-shadow: none; }
+/* the open settings page as the selected line: > in front, no gradient */
+[data-theme="terminal"] .set-nav button[aria-current="true"] { background: var(--surface-2); box-shadow: none; }
+[data-theme="terminal"] .set-nav button[aria-current="true"]::after { content: "<"; top: 50%; bottom: auto; width: auto; right: 10px; transform: translateY(-50%); background: none; color: var(--accent); }
+[data-theme="terminal"] .settings { border: 1px solid var(--line-strong); }
 
 [data-theme="terminal"].calm .greeting > span:not(.greet-streaks)::after { animation: none; }
 @media (prefers-reduced-motion: reduce) {

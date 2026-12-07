@@ -1,7 +1,7 @@
 /* ---------- the window's title bar: installed on a computer with the title bar given to the page (Window Controls
    Overlay, ui/titlebar.ts). It takes the rail's place; everything else moves down by its height. */
-:root { --tb: 0px; --tb-bg: #0d0e10; }
-:root:is([data-theme="light"], [data-theme="terminal"]) { --tb-bg: #e9eaee; }
+/* the bar is the window's own background, whatever the theme (a fixed grey stood out over Neon's and Terminal's black) */
+:root { --tb: 0px; --tb-bg: var(--bg); }
 .titlebar { display: none; }
 body.wco { --tb: env(titlebar-area-height, 33px); --rail-room: calc(var(--panel-inset) + 24px); }
 body.wco .titlebar {

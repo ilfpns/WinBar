@@ -1,12 +1,12 @@
 /**
  * The theme showing right now (set on <html data-theme> before the first paint, changed from Settings). Neon,
- * Liquid and Moss are dark themes: whatever only asks light or dark hears dark. Terminal is a light one.
+ * Liquid and Moss are dark themes: whatever only asks light or dark hears dark. Terminal too.
  */
 export type ShownTheme = 'dark' | 'light' | 'neon' | 'liquid' | 'moss' | 'terminal';
-export const shownTheme = (): 'dark' | 'light' => (['light', 'terminal'].includes(document.documentElement.dataset.theme ?? '') ? 'light' : 'dark');
+export const shownTheme = (): 'dark' | 'light' => (document.documentElement.dataset.theme === 'light' ? 'light' : 'dark');
 
 /** Each theme's background, for the browser's bar (also in index.html, for the first paint). */
-const BAR: Record<ShownTheme, string> = { dark: '#0d0e10', light: '#e9eaee', neon: '#020205', liquid: '#000000', moss: '#1b1e1b', terminal: '#ffffff' };
+const BAR: Record<ShownTheme, string> = { dark: '#0d0e10', light: '#e9eaee', neon: '#020205', liquid: '#000000', moss: '#1b1e1b', terminal: '#0a0b0a' };
 
 const listeners = new Set<() => void>();
 /** Fires after the theme changed: canvas drawings read their colours from CSS again. */

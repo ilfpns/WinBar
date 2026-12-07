@@ -38,7 +38,7 @@
 #dial.thin .layer-halo { display: inline; filter: blur(16px); opacity: .6; }
 #dial.thin .halo-clip { clip-path: url(#ring-clip); }
 #dial .halo { fill: var(--c); }
-:root:is([data-theme="light"], [data-theme="terminal"]) #dial.thin .layer-halo { opacity: .3; }
+:root[data-theme="light"] #dial.thin .layer-halo { opacity: .3; }
 /* tasks named outside the ring on leader lines */
 :is(#dial, .peek-dial) .callout { pointer-events: none; }
 /* phones: no room beside the ring for names (they would run off the screen); the middle names the current task */

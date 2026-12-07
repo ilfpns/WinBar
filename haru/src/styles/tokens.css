@@ -138,7 +138,7 @@
 }
 
 /* ---------- light theme (Settings → Appearance): the same glass, on paper */
-:root[data-theme="light"], :root[data-theme="terminal"] {
+:root[data-theme="light"] {
   color-scheme: light;
   --scheme: light;
   --ink: 24 24 32;
@@ -376,52 +376,56 @@
   --radius-panel: 16px;
 }
 
-/* ---------- terminal theme: plain white paper, black mono type, square edges and no glass; one signal green that
-   marks what the pointer is on, like a highlighter. A light theme (it shares the light tokens above, then sets its
-   own); the prompt-style details are in styles/app/41-terminal.css */
+/* ---------- terminal theme: a CLI on a black screen. Mono type, square edges, no glass; the phosphor green marks
+   what's live and what the pointer is on (as a highlighter: black type on green). A dark theme; the prompt-style
+   details are in styles/app/41-terminal.css */
 :root[data-theme="terminal"] {
-  --ink: 17 17 17;
-  --shade: 200 200 200;
-  --bg: #ffffff;
+  --ink: 220 230 220;
+  --shade: 0 0 0;
+  --bg: #0a0b0a;
   --signal: #0fe477;
+  /* a plain screen: anything drawn over the backdrop repaints it with every change */
   --backdrop: var(--bg);
   --noise: none;
-  --surface: #ffffff;
-  --surface-solid: #ffffff;
-  --surface-2: rgba(17, 17, 17, 0.045);
-  --surface-3: rgba(17, 17, 17, 0.09);
-  --line: #e4e4e4;
-  --line-strong: #111111;
-  --glass: #ffffff;
-  --glass-hover: #fafafa;
-  --glass-border: #e4e4e4;
-  --panel: #ffffff;
-  --panel-border: #e4e4e4;
-  --glass-fill: #ffffff;
-  --glass-edge: #e4e4e4;
+  --surface: #0f110f;
+  --surface-solid: #0f110f;
+  --surface-2: rgba(220, 235, 220, 0.05);
+  --surface-3: rgba(220, 235, 220, 0.1);
+  --line: #232723;
+  --line-strong: #3a403a;
+  --glass: #0f110f;
+  --glass-hover: #141714;
+  --glass-border: #232723;
+  --panel: #0d0f0d;
+  --panel-border: #232723;
+  --glass-fill: #0d0f0d;
+  --glass-edge: #262b26;
   --glass-shine: none;
   --glass-drop: none;
-  --well: #f6f6f6;
-  --well-border: #e4e4e4;
-  --gray-btn: rgba(17, 17, 17, 0.06);
-  --gray-btn-hover: var(--signal);
-  --popover: #ffffff;
-  --sheet: #ffffff;
-  --sheet-solid: #ffffff;
-  --card-bg: #ffffff;
-  --slice: #ececec; --slice-sel: #d6d6d6; --slice-gap: #ffffff; --slice-base: #ffffff;
-  --disk: #fafafa;
+  --well: #121512;
+  --well-border: #232723;
+  --gray-btn: rgba(220, 235, 220, 0.07);
+  --gray-btn-hover: rgba(15, 228, 119, 0.16);
+  --popover: #0f110f;
+  --sheet: #0f110f;
+  --sheet-solid: #0f110f;
+  --card-bg: #101210;
+  --slice: #171a17; --slice-sel: #243024; --slice-gap: #0a0b0a; --slice-base: #0f110f;
+  --disk: #0d0f0d;
 
-  --text: #111111;
-  --text-strong: #111111;
-  --text-muted: #737373;
-  --text-subtle: #a3a3a3;
+  --text: #cfd6cf;
+  --text-strong: #f2f5f2;
+  --text-muted: #7f897f;
+  --text-subtle: #4f574f;
 
-  /* the signal green is too light to read as text on white: text and lines take a deeper green */
-  --accent: #0a9e50;
-  --chart-bar: #111111;
+  --accent: #0fe477;
+  --chart-bar: #0fe477;
+  --info: #5fb8d9;
+  --danger: #ff5f56;
+  --status-doing: #ffbd2e;
 
-  --font-sans: "JetBrains Mono", "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, monospace;
+  /* the mono that is loaded anyway (Moss uses it too): no second font to fetch and rasterise */
+  --font-sans: "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, monospace;
   --font-mono: var(--font-sans);
   --radius-sm: 0px;
   --radius-panel: 0px;

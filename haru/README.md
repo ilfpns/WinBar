@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.41** (2026-12-07) — Terminal을 다크로(라이트 토큰 상속 제거, Geist Mono), 설정 `.set-seg` 줄바꿈, 출석 달 이름 끝 정렬, 제목 줄 `--tb-bg: var(--bg)`, Terminal 패널의 backdrop-filter 유지(빼면 다이얼 애니메이션이 전체를 다시 그림)
 - **v2.40** (2026-12-07) — Terminal 테마(`tokens.css`의 `[data-theme="terminal"]`, `41-terminal.css`): 라이트 토큰을 이어받은 흰 바탕, JetBrains Mono, `--signal` 초록 하이라이트, `./` 목록·`#` 제목·`$` 인사말과 깜빡이는 커서
 - **v2.39** (2026-12-04) — Moss 테마(`tokens.css`의 `[data-theme="moss"]`, `40-moss.css`): 별 타일 두 겹(`--stars`, `--noise`)과 산호·보라 성운 빛, Geist Mono, 왼쪽 목록의 눈금과 가장자리 점(`.nav-knob`, `drawers.ts`의 `aim`)
 - **v2.38** (2026-12-02) — 할 일이 옆 할 일로 들어가면 옆 할 일이 줄어듦(`makeRoom`, 저장·다이얼 미리보기 둘 다; 통째로 덮기·가르기는 거절), 크기 조절 뒤 패널 내용 재등장 애니메이션 제거, 왼쪽 패널 크기 손잡이를 잘리는 영역 밖에서 안으로, `lostpointercapture`로 resizing 해제
