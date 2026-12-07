@@ -427,6 +427,4 @@
   /* the mono that is loaded anyway (Moss uses it too): no second font to fetch and rasterise */
   --font-sans: "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, monospace;
   --font-mono: var(--font-sans);
-  --radius-sm: 0px;
-  --radius-panel: 0px;
 }

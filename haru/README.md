@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.42** (2026-12-07) — Terminal의 직각 처리(`border-radius: 0` 목록, `--radius-*: 0`) 제거: 모양은 기본값, CLI 느낌은 글꼴·프롬프트·초록으로만
 - **v2.41** (2026-12-07) — Terminal을 다크로(라이트 토큰 상속 제거, Geist Mono), 설정 `.set-seg` 줄바꿈, 출석 달 이름 끝 정렬, 제목 줄 `--tb-bg: var(--bg)`, Terminal 패널의 backdrop-filter 유지(빼면 다이얼 애니메이션이 전체를 다시 그림)
 - **v2.40** (2026-12-07) — Terminal 테마(`tokens.css`의 `[data-theme="terminal"]`, `41-terminal.css`): 라이트 토큰을 이어받은 흰 바탕, JetBrains Mono, `--signal` 초록 하이라이트, `./` 목록·`#` 제목·`$` 인사말과 깜빡이는 커서
 - **v2.39** (2026-12-04) — Moss 테마(`tokens.css`의 `[data-theme="moss"]`, `40-moss.css`): 별 타일 두 겹(`--stars`, `--noise`)과 산호·보라 성운 빛, Geist Mono, 왼쪽 목록의 눈금과 가장자리 점(`.nav-knob`, `drawers.ts`의 `aim`)

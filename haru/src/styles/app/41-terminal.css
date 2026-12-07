@@ -14,14 +14,14 @@
 
 /* the overview: a bold name with a green full stop over a dashed rule, like a terminal page's header */
 [data-theme="terminal"] .brand { padding-bottom: 12px; border-bottom: 1px dashed var(--line-strong); height: auto; }
-[data-theme="terminal"] .brand-mark { border-radius: 0; background: none; box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
+[data-theme="terminal"] .brand-mark { background: none; box-shadow: inset 0 0 0 1px var(--accent); color: var(--accent); }
 [data-theme="terminal"] .brand-name { font-weight: 500; letter-spacing: .02em; text-transform: uppercase; }
 [data-theme="terminal"] .brand-name::after { content: "."; color: var(--signal); }
 
 /* pages as ./paths; the current one as the prompt's > */
 [data-theme="terminal"] .nav { gap: 0; }
 [data-theme="terminal"] .nav-item {
-  height: 32px; padding: 0 8px; gap: 0; border-radius: 0; font-size: 13.5px; font-weight: 500; color: var(--text); transition: none;
+  height: 32px; padding: 0 10px; gap: 0; border-radius: 8px; font-size: 13.5px; font-weight: 500; color: var(--text); transition: none;
 }
 [data-theme="terminal"] .nav-item .ic { display: none; }
 [data-theme="terminal"] .nav-item::before, [data-theme="terminal"] .nav-item[aria-current="page"]::before {
@@ -31,7 +31,6 @@
 [data-theme="terminal"] .nav-item[aria-current="page"]::before { content: "> "; white-space: pre; color: var(--accent); }
 [data-theme="terminal"] .nav-item:hover, [data-theme="terminal"] .nav-item:focus-visible { background: var(--signal); color: #111; outline: none; }
 [data-theme="terminal"] .nav-item:hover::before { color: #111; }
-[data-theme="terminal"] .rail-btn[aria-current="page"]::before { border-radius: 0; box-shadow: none; }
 
 /* the greeting is a prompt: $ in front, the block cursor blinking after it */
 [data-theme="terminal"] .greeting { font-weight: 500; letter-spacing: 0; font-size: clamp(22px, 2.1vw, 32px); }
@@ -49,20 +48,11 @@
 [data-theme="terminal"] .pg-head h1 { font-size: clamp(24px, 2.4vw, 34px); font-weight: 500; letter-spacing: 0; }
 [data-theme="terminal"] .pg-head h1::before { content: "# "; white-space: pre; color: var(--accent); }
 
-/* panels: square sheets with a hairline (their blur stays: over a solid fill it shows nothing, and the layers it
-   makes keep the dial's animations from repainting the whole screen); cards, fields, buttons and cells square too (round things,
-   like the day's rings and the switches, stay round) */
-[data-theme="terminal"] :is(.glass-card, .card, .cal-main, .cal-day, .cal-cell, .news-top, .news-filters, .news-week,
-  .news-hot-lead, .lib-stage, .lib-kind-tile, .a-reader, .ins-tile, .ins-col, .today-views, .today-view, .rail-btn,
-  .btn-solid, .btn-sm, .btn-accent, .att-check, .w-btn, .w-front, .w-back, .gate-card, .empty-ic, .jt-none-ic, .j-list,
-  .pop-menu, .drawer-tab, .greet-streak, input, textarea, kbd, .settings, .set-card, .set-nav button, .set-seg, .seg,
-  .seg button, .btn-ghost, .peek-btn, .peek-bar, dialog) { border-radius: 0; }
+/* shapes stay the app's own (rounded): the CLI is in the type, the prompts and the green, not in square corners.
+   Panels keep their blur too: over a solid fill it shows nothing, and the layers it makes keep the dial's animations
+   from repainting the whole screen */
 /* no glows: a lit thing is just green */
-[data-theme="terminal"] :is(.btn-accent, .btn-solid, .set-nav button[aria-current="true"]::after, .nav-item::before) { box-shadow: none; }
-/* the open settings page as the selected line: > in front, no gradient */
-[data-theme="terminal"] .set-nav button[aria-current="true"] { background: var(--surface-2); box-shadow: none; }
-[data-theme="terminal"] .set-nav button[aria-current="true"]::after { content: "<"; top: 50%; bottom: auto; width: auto; right: 10px; transform: translateY(-50%); background: none; color: var(--accent); }
-[data-theme="terminal"] .settings { border: 1px solid var(--line-strong); }
+[data-theme="terminal"] :is(.btn-accent, .btn-solid, .nav-item::before) { box-shadow: none; }
 
 [data-theme="terminal"].calm .greeting > span:not(.greet-streaks)::after { animation: none; }
 @media (prefers-reduced-motion: reduce) {

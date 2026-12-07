@@ -17,6 +17,13 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.42',
+    date: '2026-12-07',
+    items: [
+      'Terminal 테마에서 일부만 네모로 각지던 모서리를 앱 본래의 둥근 모양으로 되돌렸어요 (둥근 것과 네모가 섞여 어색하던 것)',
+    ],
+  },
+  {
     version: '2.41',
     date: '2026-12-07',
     items: [
