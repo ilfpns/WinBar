@@ -20,6 +20,8 @@ const FX_MS = 1150;
 const SPREAD_MS = 700;
 /** Between two frames of the idle breathing (8 fps: a slow 3.6 s swell of a few pixels needs no more). */
 const IDLE_MS = 125;
+/** Below this the breathing moves a dot by under 1% of its size: it counts as stopped (and the loop may end). */
+const BREATH_GONE = 0.02;
 /** No pointer or key for this long: the breathing eases to a stop and the canvas is left alone. */
 const REST_MS = 10_000;
 
@@ -269,7 +271,10 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
       for (const dot of dots) dot.rgb = [...restRgb];
       early.splice(0).forEach((fn) => fn());
     }
-    const dt = Math.min(64, now - last);
+    // the time since the last frame: capped for the easing (a long gap must not jump), but the breathing's fade
+    // counts it whole (at 8 frames a second the cap made it take twice as long, and the loop ran on for it)
+    const gap = now - last;
+    const dt = Math.min(64, gap);
     last = now;
     // off screen, sliding with its page (the last frame is held), or under one of Today's charts: the loop
     // stops until something wakes it (it still paints once up front, so it never slides in blank)
@@ -282,7 +287,7 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     const ease = 1 - Math.exp(-dt / 90);
     // breathing while someone is around; left alone, it fades out over a breath and the loop ends
     const breathing = !lessMotion() && now - lastInput < REST_MS;
-    breathAmt += ((breathing ? 1 : 0) - breathAmt) * Math.min(1, dt / 900);
+    breathAmt += ((breathing ? 1 : 0) - breathAmt) * Math.min(1, gap / 900);
 
     // strongest active effect per dot for this frame
     const fx = new Map<Dot, { scale: number; push: number; tint: number; rgb: RGB; env: number }>();
@@ -322,7 +327,7 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
       dot.swell += (0.35 * k * k - dot.swell) * Math.min(1, ease * 1.6);
 
       const effect = fx.get(dot);
-      const idle = breathAmt > 0.005 ? 1 - 0.4 * breathAmt * (0.5 - 0.5 * Math.cos(((now + dot.phase) / BREATH_MS) * Math.PI * 2)) : 1;
+      const idle = breathAmt > BREATH_GONE ? 1 - 0.4 * breathAmt * (0.5 - 0.5 * Math.cos(((now + dot.phase) / BREATH_MS) * Math.PI * 2)) : 1;
       const breath = effect ? idle + (1 - idle) * effect.env : idle;
       const r = dot.base * breath * (1 + dot.swell + 0.45 * trail * trail) * (effect?.scale ?? 1);
       // radial push: dots ride outward (or sink inward) along their spoke from the centre
@@ -337,7 +342,7 @@ export function createOrb(canvas: HTMLCanvasElement): Orb {
     painted = true;
     // nothing breathing, touched or playing, and everything settled: the picture is final until something wakes it
     // (a pointer resting on the dial counts as settled: each move of it wakes the loop again through attract)
-    if (!breathing && breathAmt <= 0.005 && !effects.length && now - poked > 700) {
+    if (!breathing && breathAmt <= BREATH_GONE && !effects.length && now - poked > 700) {
       running = false;
       return;
     }

@@ -131,9 +131,6 @@
   .w-study { min-height: 520px; }
   .j-side { flex: none; max-height: 320px; }
   .j-editor { min-height: 480px; }
-  /* the chat takes the rest of the screen under its title */
-  .chat-view > .chat-body { flex: 1 1 auto; min-height: 360px; }
-  .chat-body > .chat { height: 100%; }
 }
 @media (max-width: 640px) {
   .text-page { padding: max(16px, env(safe-area-inset-top)) 16px 16px; }

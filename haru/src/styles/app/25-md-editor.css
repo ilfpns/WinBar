@@ -69,7 +69,6 @@ md-editor .md-callout-ic[data-kind="info"] { color: #6ab0ff; }
 .md-callout[data-kind="info"] { background: color-mix(in srgb, #6ab0ff 12%, transparent); }
 .md-callout[data-kind="warning"] .md-callout-ic { color: #f2b13a; }
 .md-callout[data-kind="info"] .md-callout-ic { color: #6ab0ff; }
-.chat-md .md-callout { background: rgb(0 0 0 / .1); margin: 2px 0; }
 md-editor .md-l.quote::before { content: ""; position: absolute; left: calc(var(--ind, 0) * 1.5em + 2px); top: 3px; bottom: 3px; width: 3px; border-radius: 2px; background: var(--line-strong); }
 /* a photo in the text: the picture where its line is; click opens it large, copy / remove on hover */
 md-editor .md-l.img { padding: 6px 0; }
@@ -121,22 +120,17 @@ md-editor .md-l:not(.active) .md-mention::before { content: "@"; }
 .slash-face { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 50%; overflow: hidden; background: var(--gray-btn); font: 600 11px var(--font-sans); color: var(--text-strong); }
 .slash-face img { width: 100%; height: 100%; object-fit: cover; }
 /* Archive has a page that names you, unread: a dot that bounces on its button */
-:is([data-view="archive"].has-mention, [data-view="chat"].has-unread) { position: relative; }
-:is([data-view="archive"].has-mention, [data-view="chat"].has-unread)::after {
+[data-view="archive"].has-mention { position: relative; }
+[data-view="archive"].has-mention::after {
   content: ""; position: absolute; top: 7px; right: 7px; width: 8px; height: 8px; border-radius: 50%;
   background: var(--accent); box-shadow: 0 0 0 2px var(--surface), 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
   animation: mention-bounce 1.6s cubic-bezier(.3, 0, .3, 1) infinite;
 }
-:is(.nav-item[data-view="archive"].has-mention, .nav-item[data-view="chat"].has-unread)::after { top: 50%; right: 12px; margin-top: -4px; }
-/* the overview's Chat line also says how many */
-.nav-item[data-view="chat"].has-unread::before {
-  content: attr(data-unread); position: absolute; top: 50%; right: 26px; transform: translateY(-50%);
-  font: 600 10.5px var(--font-mono); color: var(--accent);
-}
+.nav-item[data-view="archive"].has-mention::after { top: 50%; right: 12px; margin-top: -4px; }
 @keyframes mention-bounce { 0%, 60%, 100% { transform: translateY(0); } 20% { transform: translateY(-5px); } 40% { transform: translateY(0) scale(1.15, .85); } 50% { transform: translateY(-2px); } }
 .a-mention-tag { flex: none; padding: 1px 6px; border-radius: 6px; background: color-mix(in srgb, var(--accent) 18%, transparent); color: var(--accent); font: 600 10.5px var(--font-sans); }
 .j-item.mentioned { box-shadow: inset 2px 0 0 var(--accent); }
-@media (prefers-reduced-motion: reduce) { :is([data-view="archive"].has-mention, [data-view="chat"].has-unread)::after { animation: none; } }
+@media (prefers-reduced-motion: reduce) { [data-view="archive"].has-mention::after { animation: none; } }
 
 /* ---------- Notion-like blocks (ui/md-blocks.ts) */
 /* each line is a block: a little room between them, a soft wash on the one the handles stand by */
