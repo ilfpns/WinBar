@@ -14,6 +14,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.51',
+    date: '2026-12-08',
+    items: [
+      'Terminal 테마에서 초록으로 꽉 채워지거나 빛나던 곳을 없앴어요: 버튼(할 일 추가, 저장, 백업), 달력의 오늘, 고른 칸, 레일과 설정의 지금 페이지가 어두운 바탕에 초록 테두리·글자로 보여요',
+    ],
+  },
+  {
     version: '2.50',
     date: '2026-12-08',
     items: [

@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.51** (2026-12-08) — Terminal: `--gray-btn-hover` 회색으로, `.btn-accent`·`.btn-solid`·`.lib-add`는 어두운 바탕 + 초록 테두리·글자, 레일 빛 끄기, 달력 오늘·고른 칸과 설정 현재 페이지의 초록 채움·발광 제거
 - **v2.50** (2026-12-08) — Terminal에서 쉬는 상태의 `.orb-core`(accent 채움)를 어두운 원 + 초록 테두리·글자로
 - **v2.49** (2026-12-08) — Dot board 전용 규칙(`.bd-*`, `.board-body`)을 `31-board-page.css`로 떼어 `board.ts`에서 불러옴 (시작 CSS 252 → 248KB)
 - **v2.48** (2026-12-08) — 코드·HTML 어디에서도 쓰지 않는 클래스 22개의 CSS 규칙 정리(`j-tab-*`, `j-row*`, `j-folder-bar`, `att-sw`, `toast-stack` 등)
