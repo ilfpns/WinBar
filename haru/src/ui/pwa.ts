@@ -92,7 +92,9 @@ const buildOf = (w: ServiceWorker): Promise<string | null> => new Promise((resol
   setTimeout(() => resolve(null), 2000);
 });
 
-function watch(reg: ServiceWorkerRegistration): void {
+function watch(reg: ServiceWorkerRegistration | undefined): void {
+  // no worker here (the browser blocks them): nothing to update
+  if (!reg) return;
   // only an update: the first worker on a device has nothing to replace
   const ready = async (w: ServiceWorker | null) => {
     if (!w || !navigator.serviceWorker.controller) return;

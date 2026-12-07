@@ -1,5 +1,5 @@
 import type { Session } from '../cloud/session';
-import { CHANGELOG } from '../ui/changelog';
+import { VERSION } from '../ui/changelog';
 import { icon } from '../ui/icons';
 import { renderMarkdown } from '../ui/markdown';
 
@@ -20,7 +20,7 @@ export interface Notice {
 }
 
 /** What "seen" is measured against: the notice's time and the newest release. */
-export const noticeStamp = (n: Notice | null): string => `${n?.updatedAt ?? 0}|${CHANGELOG[0]?.version ?? ''}`;
+export const noticeStamp = (n: Notice | null): string => `${n?.updatedAt ?? 0}|${VERSION}`;
 const seenKey = (uid: string) => `haru:updates-seen:${uid}`;
 export function updatesUnread(s: Session | null, n: Notice | null): boolean {
   if (!s) return false;
@@ -59,7 +59,7 @@ export function updatesItem(on: boolean, unread: boolean, open: () => void): HTM
   b.className = `j-item a-pin-item${on ? ' on' : ''}`;
   b.innerHTML = '<span class="j-i-top"><span class="j-i-title"></span><span class="meta j-i-date"></span></span><span class="a-by meta">Haru</span>';
   b.querySelector('.j-i-title')!.textContent = '업데이트 공지';
-  b.querySelector('.j-i-date')!.textContent = `v${CHANGELOG[0]?.version ?? ''}`;
+  b.querySelector('.j-i-date')!.textContent = `v${VERSION}`;
   const top = b.querySelector('.j-i-top')!;
   top.prepend(icon('pin', 'ic a-pin-ic'));
   if (unread) {
@@ -163,17 +163,20 @@ export function updatesPage(s: Session, n: Notice | null, editing: boolean, setE
   const notes = document.createElement('section');
   notes.className = 'a-releases';
   notes.append(Object.assign(document.createElement('span'), { className: 'card-title', textContent: '패치 노트' }));
-  for (const r of CHANGELOG) {
-    const sec = document.createElement('div');
-    sec.className = 'a-rel';
-    const h = document.createElement('div');
-    h.className = 'a-rel-head';
-    h.append(Object.assign(document.createElement('strong'), { textContent: `v${r.version}` }), Object.assign(document.createElement('span'), { className: 'meta', textContent: r.date }));
-    const ul = document.createElement('ul');
-    for (const it of r.items) ul.append(Object.assign(document.createElement('li'), { textContent: it }));
-    sec.append(h, ul);
-    notes.append(sec);
-  }
+  // their text (over 60KB) is fetched when this page is first opened, not with the app
+  void import('../ui/changelog-notes').then(({ CHANGELOG }) => {
+    for (const r of CHANGELOG) {
+      const sec = document.createElement('div');
+      sec.className = 'a-rel';
+      const h = document.createElement('div');
+      h.className = 'a-rel-head';
+      h.append(Object.assign(document.createElement('strong'), { textContent: `v${r.version}` }), Object.assign(document.createElement('span'), { className: 'meta', textContent: r.date }));
+      const ul = document.createElement('ul');
+      for (const it of r.items) ul.append(Object.assign(document.createElement('li'), { textContent: it }));
+      sec.append(h, ul);
+      notes.append(sec);
+    }
+  });
   out.push(notes);
   const scroll = document.createElement('div');
   scroll.className = 'a-pin-body';

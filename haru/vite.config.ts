@@ -18,11 +18,22 @@ const serviceWorker = (): Plugin => ({
   },
 });
 
+/** The version Haru shows at start (ui/changelog.ts) must be the newest patch note's (ui/changelog-notes.ts, fetched
+ *  only when read): a release that bumps one and not the other stops the build. */
+const sameVersion = (): Plugin => ({
+  name: 'haru-version',
+  buildStart() {
+    const shown = /export const VERSION = '([^']+)'/.exec(readFileSync('src/ui/changelog.ts', 'utf8'))?.[1];
+    const noted = /version: '([^']+)'/.exec(readFileSync('src/ui/changelog-notes.ts', 'utf8'))?.[1];
+    if (!shown || shown !== noted) throw new Error(`VERSION ${shown} in ui/changelog.ts is not the newest note's (${noted}) in ui/changelog-notes.ts`);
+  },
+});
+
 // GitHub Pages serves the app from the WinBar repo under /WinBar/; local dev and preview stay at /
 export default defineConfig({
   base: process.env.HARU_BASE ?? '/',
   define: { __BUILD_ID__: JSON.stringify(BUILD_ID) },
-  plugins: [serviceWorker()],
+  plugins: [sameVersion(), serviceWorker()],
   build: {
     // keep standard properties (e.g. backdrop-filter) and add -webkit- only where these browsers need it
     cssTarget: ['chrome111', 'edge111', 'firefox115', 'safari16.4'],

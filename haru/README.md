@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.44** (2026-12-07) — 패치 노트를 `ui/changelog-notes.ts`로, 투어 글을 `ui/tour-steps.ts`로 떼어 필요할 때만 받음(시작 시 `VERSION`만, 빌드가 두 버전 일치를 검사), Terminal의 `.card-title`·`.palette-group` 대괄호와 `.set-title`·`.cal-title h1`의 `#`, 안쪽 점선 포커스, `pwa.ts`의 등록 없음 처리
 - **v2.43** (2026-12-07) — `.sum-review`, `.ed-close`의 오른쪽 음수 여백 제거(스크롤 상자에 잘림)
 - **v2.42** (2026-12-07) — Terminal의 직각 처리(`border-radius: 0` 목록, `--radius-*: 0`) 제거: 모양은 기본값, CLI 느낌은 글꼴·프롬프트·초록으로만
 - **v2.41** (2026-12-07) — Terminal을 다크로(라이트 토큰 상속 제거, Geist Mono), 설정 `.set-seg` 줄바꿈, 출석 달 이름 끝 정렬, 제목 줄 `--tb-bg: var(--bg)`, Terminal 패널의 backdrop-filter 유지(빼면 다이얼 애니메이션이 전체를 다시 그림)

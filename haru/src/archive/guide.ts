@@ -2,7 +2,7 @@ import { featureOn, type Feature } from '../ui/features';
 import { icon } from '../ui/icons';
 import { lang } from '../ui/i18n';
 import { goTo, type View } from '../ui/router';
-import { TOURS, resetTours, startTour, tourSeen } from '../ui/tour';
+import { resetTours, startTour, tourSeen } from '../ui/tour';
 
 /**
  * 사용 안내, pinned in the Archive under the notices: every page's tour, to see again. Pick a page and its tour
@@ -44,29 +44,32 @@ export function guidePage(repaint: () => void): HTMLElement[] {
     : 'Each page shows a short tour the first time you open it. Pick a page to go there and see its tour again.';
   const list = document.createElement('div');
   list.className = 'guide-list';
-  for (const v of Object.keys(TOURS) as View[]) {
-    if (v !== 'today' && !featureOn(v as Feature)) continue;
-    const t = TOURS[v];
-    const row = document.createElement('button');
-    row.type = 'button';
-    row.className = 'guide-row';
-    const name = document.createElement('span');
-    name.className = 'guide-name';
-    name.textContent = t.name[ko() ? 1 : 0];
-    const meta = document.createElement('span');
-    meta.className = 'meta guide-meta';
-    meta.textContent = `${t.steps.length} ${ko() ? '단계' : 'steps'} · ${tourSeen(v) ? (ko() ? '봤음' : 'seen') : (ko() ? '아직 안 봄' : 'not seen yet')}`;
-    const go = document.createElement('span');
-    go.className = 'guide-go';
-    go.append(ko() ? '다시 보기' : 'Show', icon('chevron-right'));
-    row.append(name, meta, go);
-    row.addEventListener('click', () => {
-      goTo(v);
-      // after the page has turned in
-      setTimeout(() => startTour(v, repaint), 650);
-    });
-    list.append(row);
-  }
+  // the tours' words come in their own file, fetched when this page is first opened
+  void import('../ui/tour-steps').then(({ TOURS }) => {
+    for (const v of Object.keys(TOURS) as View[]) {
+      if (v !== 'today' && !featureOn(v as Feature)) continue;
+      const t = TOURS[v];
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'guide-row';
+      const name = document.createElement('span');
+      name.className = 'guide-name';
+      name.textContent = t.name[ko() ? 1 : 0];
+      const meta = document.createElement('span');
+      meta.className = 'meta guide-meta';
+      meta.textContent = `${t.steps.length} ${ko() ? '단계' : 'steps'} · ${tourSeen(v) ? (ko() ? '봤음' : 'seen') : (ko() ? '아직 안 봄' : 'not seen yet')}`;
+      const go = document.createElement('span');
+      go.className = 'guide-go';
+      go.append(ko() ? '다시 보기' : 'Show', icon('chevron-right'));
+      row.append(name, meta, go);
+      row.addEventListener('click', () => {
+        goTo(v);
+        // after the page has turned in
+        setTimeout(() => startTour(v, repaint), 650);
+      });
+      list.append(row);
+    }
+  });
   const reset = document.createElement('button');
   reset.type = 'button';
   reset.className = 'btn-sm guide-reset';
