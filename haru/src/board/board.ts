@@ -1,3 +1,4 @@
+import '../styles/app/31-board-page.css';
 import { CATEGORIES, CATEGORY_KEYS, type Block, type Category, isBlock } from '../timetable/model';
 import { allDays, dayOf, onDaySaved } from '../timetable/history';
 import { state, subscribe } from '../timetable/state';

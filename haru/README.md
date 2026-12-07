@@ -50,6 +50,7 @@ Claude Desktop: Settings → Developer → Edit Config, add `"haru": { "command"
 
 앱 안에서는 설정 → What's new에서 같은 패치노트를 본다 (`src/ui/changelog.ts`).
 
+- **v2.49** (2026-12-08) — Dot board 전용 규칙(`.bd-*`, `.board-body`)을 `31-board-page.css`로 떼어 `board.ts`에서 불러옴 (시작 CSS 252 → 248KB)
 - **v2.48** (2026-12-08) — 코드·HTML 어디에서도 쓰지 않는 클래스 22개의 CSS 규칙 정리(`j-tab-*`, `j-row*`, `j-folder-bar`, `att-sw`, `toast-stack` 등)
 - **v2.47** (2026-12-07) — `sw.js`: 페이지는 저장본 먼저·뒤에서 갱신(배포는 새 워커 + 새 버전 카드), 에셋은 이 빌드 캐시에서만 찾기. `vite.config.ts`: main.ts에서 정적 import로 닿는 모듈을 `startup` 한 조각으로(요청 73 → 49)
 - **v2.46** (2026-12-07) — `.empty-sweep`·`.empty-dot` 4→2회, `rail-breathe` 3→2회 (켠 직후 15초 CPU 약 1.0% → 0.8%)

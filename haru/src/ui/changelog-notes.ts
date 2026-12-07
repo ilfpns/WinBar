@@ -14,6 +14,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.49',
+    date: '2026-12-08',
+    items: [
+      'Dot board 화면의 스타일은 그 페이지를 열 때만 받아요 (켜 두지 않으면 받지 않아요)',
+    ],
+  },
+  {
     version: '2.48',
     date: '2026-12-08',
     items: [
