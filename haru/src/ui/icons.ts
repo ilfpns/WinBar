@@ -1,5 +1,5 @@
 import {
-  ArrowRight, BookOpen, Bus, Zap, Droplet, Leaf, Bold, Italic, Strikethrough, Highlighter, Baseline, Type, Heading1, Heading2, Heading3, ListOrdered, ListTodo, TextQuote, ArrowDown, GripVertical, RemoveFormatting, Columns2, Columns3, BookMarked, Code, Briefcase, Calendar, CalendarClock, CalendarPlus, Check, ChevronDown, ChevronLeft, ChevronRight,
+  ArrowRight, BookOpen, Bus, Zap, Droplet, Leaf, Terminal, Bold, Italic, Strikethrough, Highlighter, Baseline, Type, Heading1, Heading2, Heading3, ListOrdered, ListTodo, TextQuote, ArrowDown, GripVertical, RemoveFormatting, Columns2, Columns3, BookMarked, Code, Briefcase, Calendar, CalendarClock, CalendarPlus, Check, ChevronDown, ChevronLeft, ChevronRight,
   CircleCheck, CircleDot, Clock, Coffee, Dumbbell, House, Moon, Newspaper, Plus, Search, Sparkles, X, ImagePlus, Image, Flame, ChartColumn, LogOut, ChartPie, Target, TrendingUp, TrendingDown,
   Languages, NotebookPen, Settings, RotateCcw, Shuffle, Volume2, FileDown, Sun, Monitor, PanelLeft,
   Palette, HardDrive, Eraser, Keyboard, Info, User, ChevronUp, Ellipsis, Pencil, Trash2, Share2, Archive, Users, Eye, GraduationCap, Utensils, Copy, Pin, Link, Folder, FolderOpen, FolderPlus, FolderTree, MessageSquare, MessagesSquare, Smile, ArrowUp, Brush, Lightbulb, TriangleAlert, Quote, Bell, BellOff, FileText, List, Heart, RefreshCw, Download, Asterisk, CircleDashed, Hourglass, EyeOff, Focus, ChartGantt, Grip, Hexagon, LayoutGrid, LayoutTemplate, StickyNote, History,
@@ -9,7 +9,7 @@ import {
 
 /** Every UI icon comes from Lucide; one size and stroke across the app. */
 const ICONS: Record<string, IconNode> = {
-  'arrow-right': ArrowRight, leaf: Leaf, 'book-open': BookOpen, briefcase: Briefcase, calendar: Calendar,
+  'arrow-right': ArrowRight, leaf: Leaf, terminal: Terminal, 'book-open': BookOpen, briefcase: Briefcase, calendar: Calendar,
   'calendar-clock': CalendarClock, 'calendar-plus': CalendarPlus, check: Check, 'chevron-down': ChevronDown, 'chevron-left': ChevronLeft,
   'chevron-right': ChevronRight, 'circle-check': CircleCheck, 'circle-dot': CircleDot, clock: Clock,
   coffee: Coffee, dumbbell: Dumbbell, house: House, moon: Moon, newspaper: Newspaper, plus: Plus,

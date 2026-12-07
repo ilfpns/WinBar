@@ -138,7 +138,7 @@
 }
 
 /* ---------- light theme (Settings → Appearance): the same glass, on paper */
-:root[data-theme="light"] {
+:root[data-theme="light"], :root[data-theme="terminal"] {
   color-scheme: light;
   --scheme: light;
   --ink: 24 24 32;
@@ -374,4 +374,55 @@
 
   --font-sans: "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, monospace;
   --radius-panel: 16px;
+}
+
+/* ---------- terminal theme: plain white paper, black mono type, square edges and no glass; one signal green that
+   marks what the pointer is on, like a highlighter. A light theme (it shares the light tokens above, then sets its
+   own); the prompt-style details are in styles/app/41-terminal.css */
+:root[data-theme="terminal"] {
+  --ink: 17 17 17;
+  --shade: 200 200 200;
+  --bg: #ffffff;
+  --signal: #0fe477;
+  --backdrop: var(--bg);
+  --noise: none;
+  --surface: #ffffff;
+  --surface-solid: #ffffff;
+  --surface-2: rgba(17, 17, 17, 0.045);
+  --surface-3: rgba(17, 17, 17, 0.09);
+  --line: #e4e4e4;
+  --line-strong: #111111;
+  --glass: #ffffff;
+  --glass-hover: #fafafa;
+  --glass-border: #e4e4e4;
+  --panel: #ffffff;
+  --panel-border: #e4e4e4;
+  --glass-fill: #ffffff;
+  --glass-edge: #e4e4e4;
+  --glass-shine: none;
+  --glass-drop: none;
+  --well: #f6f6f6;
+  --well-border: #e4e4e4;
+  --gray-btn: rgba(17, 17, 17, 0.06);
+  --gray-btn-hover: var(--signal);
+  --popover: #ffffff;
+  --sheet: #ffffff;
+  --sheet-solid: #ffffff;
+  --card-bg: #ffffff;
+  --slice: #ececec; --slice-sel: #d6d6d6; --slice-gap: #ffffff; --slice-base: #ffffff;
+  --disk: #fafafa;
+
+  --text: #111111;
+  --text-strong: #111111;
+  --text-muted: #737373;
+  --text-subtle: #a3a3a3;
+
+  /* the signal green is too light to read as text on white: text and lines take a deeper green */
+  --accent: #0a9e50;
+  --chart-bar: #111111;
+
+  --font-sans: "JetBrains Mono", "Geist Mono", "Pretendard Variable", Pretendard, ui-monospace, monospace;
+  --font-mono: var(--font-sans);
+  --radius-sm: 0px;
+  --radius-panel: 0px;
 }

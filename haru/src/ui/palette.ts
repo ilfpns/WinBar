@@ -66,6 +66,7 @@ function commands(): Item[] {
     theme('neon', 'Neon', 'zap'),
     theme('liquid', 'Liquid', 'droplet'),
     theme('moss', 'Moss', 'leaf'),
+    theme('terminal', 'Terminal', 'terminal'),
   ];
 }
 

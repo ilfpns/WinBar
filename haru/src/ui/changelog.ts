@@ -17,6 +17,14 @@ const SEEN_KEY = 'haru:changelog-version';
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.40',
+    date: '2026-12-07',
+    items: [
+      '새 테마 Terminal: 흰 종이에 검은 고정폭 글꼴, 직각 모서리, 형광 초록 강조. 설정 → 모양 또는 ⌘K에서 고를 수 있어요',
+      'Terminal에서는 페이지 목록이 ./경로처럼, 제목이 # 머리말처럼 보이고, 인사말 끝에서 초록 커서가 깜빡여요. 마우스를 올린 줄은 형광펜처럼 칠해져요',
+    ],
+  },
+  {
     version: '2.39',
     date: '2026-12-04',
     items: [

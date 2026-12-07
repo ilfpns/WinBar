@@ -22,6 +22,7 @@
       if (t === 'neon') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#020205');
       if (t === 'liquid') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#000000');
       if (t === 'moss') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#1b1e1b');
+      if (t === 'terminal') document.querySelector('meta[name="theme-color"]').setAttribute('content', '#ffffff');
       document.documentElement.lang = localStorage.getItem('haru:lang') === 'ko' ? 'ko' : 'en';
       // Korean: the page waits unseen (a few ms) for its dictionary, which comes in its own file (main.ts), so no
       // English flashes first; never longer than 1.5 s
@@ -38,7 +39,7 @@
   <style>html.ko-wait body { visibility: hidden; } html.pre-gate body > :not(.connect) { visibility: hidden; } html:not(.pre-gate) .connect.pre { display: none; }</style>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&display=swap"></noscript>
+  <link rel="preload" as="style" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=JetBrains+Mono:wght@500;800&display=swap" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Geist:wght@400;500&family=JetBrains+Mono:wght@500;800&display=swap"></noscript>
   <link rel="preload" as="style" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css" onload="this.onload=null;this.rel='stylesheet'"><noscript><link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css"></noscript>
 </head>
 <body>
@@ -381,13 +382,14 @@
         <p class="set-lead">How Haru looks on this device.</p>
         <div class="set-card">
           <div class="set-row">
-            <div class="set-label"><strong>Theme</strong><span>Dark, light, neon, liquid glass, moss, or whatever the system uses</span></div>
+            <div class="set-label"><strong>Theme</strong><span>Dark, light, neon, liquid glass, moss, terminal, or whatever the system uses</span></div>
             <div class="seg set-seg" id="set-theme" role="radiogroup" aria-label="Theme">
               <button type="button" role="radio" data-theme-pick="dark"><i data-icon="moon"></i>Dark</button>
               <button type="button" role="radio" data-theme-pick="light"><i data-icon="sun"></i>Light</button>
               <button type="button" role="radio" data-theme-pick="neon"><i data-icon="zap"></i>Neon</button>
               <button type="button" role="radio" data-theme-pick="liquid"><i data-icon="droplet"></i>Liquid</button>
               <button type="button" role="radio" data-theme-pick="moss"><i data-icon="leaf"></i>Moss</button>
+              <button type="button" role="radio" data-theme-pick="terminal"><i data-icon="terminal"></i>Terminal</button>
               <button type="button" role="radio" data-theme-pick="system"><i data-icon="monitor"></i>System</button>
             </div>
           </div>

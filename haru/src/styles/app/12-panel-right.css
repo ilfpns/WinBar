@@ -229,7 +229,7 @@ input.time-field.bad { border-color: var(--danger); animation: tf-shake .3s var(
 #list .check .ic { width: 14px; height: 14px; stroke-width: 2.5; }
 /* task status: not started (a dashed box, a faint dashed ring), in progress (blue, an hourglass), done (green check) */
 :root { --status-doing: #5aa7e0; }
-:root[data-theme="light"] { --status-doing: #2f7fbf; }
+:root:is([data-theme="light"], [data-theme="terminal"]) { --status-doing: #2f7fbf; }
 #list .check[data-status="yet"] { border-style: dashed; border-color: var(--text-subtle); color: var(--text-subtle); }
 #list .check[data-status="yet"] .ic { width: 13px; height: 13px; stroke-width: 2.2; opacity: .9; }
 #list .check[data-status="doing"] { border-color: var(--status-doing); background: color-mix(in srgb, var(--status-doing) 16%, transparent); color: var(--status-doing); }

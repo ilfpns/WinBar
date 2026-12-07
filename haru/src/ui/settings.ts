@@ -22,7 +22,7 @@ import { type InstallState, install, installState, onInstallState } from './pwa'
  * from Settings at the overview's foot. Also the rail's hover hints: one floating label beside whichever rail
  * button the pointer is on.
  */
-type Theme = 'dark' | 'light' | 'neon' | 'liquid' | 'moss' | 'system';
+type Theme = 'dark' | 'light' | 'neon' | 'liquid' | 'moss' | 'terminal' | 'system';
 const THEME_KEY = 'haru:theme';
 const GLASS_KEY = 'haru:glass';
 /** Panels and cards see-through (`clear`, `glass`) or not: set on <html>, read by the stylesheet. */
@@ -54,7 +54,7 @@ const write = (k: string, v: string) => {
 };
 const savedTheme = (): Theme => {
   const t = read(THEME_KEY);
-  return t === 'light' || t === 'neon' || t === 'liquid' || t === 'moss' || t === 'system' ? t : 'dark';
+  return t === 'light' || t === 'neon' || t === 'liquid' || t === 'moss' || t === 'terminal' || t === 'system' ? t : 'dark';
 };
 /** The dark one last picked (Dark, Neon, Liquid or Moss): the logo menu's light/dark flip comes back to it. */
 const DARK_KEY = 'haru:theme-dark';
