@@ -1,0 +1,1 @@
+export{t as VERSION,n as mountChangelog}from"./changelog-CXTuBl-5.js";
