@@ -137,7 +137,6 @@
 /* pinned pages: the head's pin lights up, and a small pin leads the title in the list */
 .j-pin[hidden] { display: none; }
 .j-pin[aria-pressed="true"] { color: var(--accent); }
-.j-pin-mark { flex: none; width: 12px; height: 12px; color: var(--accent); }
 .j-img-copy .ic { width: 12px; height: 12px; }
 .j-editor.drop { outline: 2px dashed var(--accent); outline-offset: -6px; }
 .set-select option { background: var(--popover); color: var(--text-strong); }

@@ -21,7 +21,6 @@
   .calendar-view, .text-page { padding-bottom: var(--nav-room); }
   .news-view { padding-bottom: var(--nav-room); padding-left: 16px; }
   .today-views { bottom: calc(var(--nav-room) + 4px); }
-  .toast-stack { bottom: calc(var(--nav-room) + 6px); right: 12px; left: 12px; }
   .who-card { bottom: calc(var(--nav-room) + 56px); }
   .drawer-tab { height: 110px; }
   /* a page's title with its summary: the summary goes under the title instead of squeezing beside it */

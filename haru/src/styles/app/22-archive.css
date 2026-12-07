@@ -53,7 +53,6 @@
 .a-c:hover .a-c-del, .a-c-del:focus-visible { opacity: 1; }
 @media (hover: none) { .a-c-del { opacity: 1; } }
 .a-c-text { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; font-size: 13.5px; line-height: 1.55; color: var(--text); }
-.a-c-empty { padding: 4px 2px; text-transform: none; font-size: 12.5px; }
 .a-c-form { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; }
 /* the box's own padding (the shared input style has none top and bottom), so the words sit in its middle */
 .a-comments textarea.a-c-input { display: block; height: 38px; min-height: 38px; max-height: 140px; padding: 9px 12px; resize: none; font: 400 13.5px/20px var(--font-sans); }

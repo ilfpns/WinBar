@@ -42,12 +42,9 @@
 .editor .note-input:focus { border-color: var(--line-strong); }
 .editor .note-input::placeholder { color: var(--text-subtle); }
 #list .note-mark { display: inline-block; width: 6px; height: 6px; margin-left: 5px; border-radius: 50%; vertical-align: super; background: var(--accent); }
-.done-toggle .ic { width: 13px; height: 13px; stroke-width: 2.5; }
-.done-toggle { position: relative; transition: background-color .25s var(--ease-out), color .25s var(--ease-out), border-color .25s var(--ease-out), transform .15s var(--ease-out); }
-.done-toggle:active, #list .check:active { transform: scale(.92); }
-.done-toggle[aria-pressed="true"] { color: var(--bg); background: var(--accent); border-color: var(--accent); animation: done-pop .45s cubic-bezier(.2, 1.6, .4, 1); }
-.done-toggle[aria-pressed="true"] .ic > *, #list .check.just[aria-checked="true"] .ic > * { animation: ic-draw .4s var(--ease-out) .08s both; }
-.done-toggle[aria-pressed="true"]::after, #list .check.just[aria-checked="true"]::after {
+#list .check:active { transform: scale(.92); }
+#list .check.just[aria-checked="true"] .ic > * { animation: ic-draw .4s var(--ease-out) .08s both; }
+#list .check.just[aria-checked="true"]::after {
   content: ""; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
   box-shadow: 0 0 0 0 color-mix(in srgb, var(--accent) 55%, transparent); animation: done-ring .6s var(--ease-out) both;
 }

@@ -14,6 +14,13 @@ export interface Release {
 
 export const CHANGELOG: Release[] = [
   {
+    version: '2.48',
+    date: '2026-12-08',
+    items: [
+      '어디에서도 쓰지 않는 옛 스타일(폴더 탭, 행 삭제 버튼 등 40개 규칙)을 지웠어요',
+    ],
+  },
+  {
     version: '2.47',
     date: '2026-12-07',
     items: [

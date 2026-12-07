@@ -147,30 +147,13 @@ body.splitting-y { cursor: row-resize; }
 @media (max-width: 1000px) { .split { display: none; } }
 .j-side { display: flex; flex-direction: column; gap: 10px; min-height: 0; }
 .j-side > .j-list { flex: 1 1 auto; min-height: 0; }
-.j-tab-more { width: 28px; padding: 0; justify-content: center; }
-.j-tab-more[hidden] { display: none; }
-.j-tab-more .ic { width: 14px; height: 14px; }
 /* folders: tabs over the list */
-.j-folders { display: flex; flex-wrap: wrap; gap: 4px; }
 .j-tab { width: auto; gap: 6px; }
 .j-tab[aria-selected="true"] { background: var(--gray-btn-hover); color: var(--text-strong); box-shadow: inset 0 0 0 1px var(--glass-edge); }
-.j-tab-n { font: 400 10.5px var(--font-mono); color: var(--text-subtle); }
-.j-tab-add { width: 28px; padding: 0; justify-content: center; }
-.j-tab-add .ic { width: 13px; height: 13px; }
-.j-folder-bar { display: flex; align-items: center; gap: 6px; }
-.j-folder-bar .j-folder-name:disabled { opacity: .5; }
 .j-tab.drop { background: color-mix(in srgb, var(--accent) 22%, transparent); color: var(--text-strong); box-shadow: inset 0 0 0 1px var(--accent); }
-.j-folders.dropping .j-tab:not([aria-selected="true"]) { outline: 1px dashed var(--line-strong); outline-offset: -1px; }
 .j-status { display: flex; align-items: center; gap: 6px; min-height: 0; margin: -4px 0 0; text-transform: none; }
 .j-status:empty { display: none; }
 .j-undo { padding: 2px 6px; font-size: 11.5px; color: var(--accent); }
-.j-row { position: relative; }
-.j-row .j-item { padding-right: 30px; }
-/* a page's delete stays in sight (dim), full on hover */
-.j-row-del { top: 8px; right: 6px; opacity: .4; }
-.j-row:hover .j-row-del, .j-row-del:focus-visible { opacity: 1; }
-.j-folder-bar .j-folder-name { flex: 1; height: 30px !important; }
-.j-folder-bar .btn-text { flex: none; font-size: 12px; }
 /* the page's folder: a button that opens "Move to …" */
 .j-folder {
   display: inline-flex; align-items: center; gap: 7px; height: 30px; padding: 0 9px 0 10px; border: 1px solid var(--glass-edge); border-radius: 15px;
@@ -186,7 +169,6 @@ body.splitting-y { cursor: row-resize; }
 .j-new-folder .ic { width: 16px; height: 16px; }
 
 /* the tree: every folder with its pages under it, as Octotree draws a repository */
-.j-side.tree .j-folders { display: none; }
 .j-side.tree .j-list { gap: 2px; font-size: 13px; }
 .jt-row {
   display: grid; align-items: center; gap: 7px; width: 100%; height: 30px; padding: 0 8px; border: 0; border-radius: 8px;
@@ -233,11 +215,9 @@ body.splitting-y { cursor: row-resize; }
 .jt-root-page { margin-top: 1px; }
 .j-side.tree .j-list { min-height: 120px; border-radius: 10px; transition: background-color var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out); }
 .j-side.tree .j-list.drop-root { background: color-mix(in srgb, var(--accent) 8%, transparent); box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 40%, transparent); }
-.j-tab-root .j-tab-name { font-family: var(--font-mono); }
 @media (prefers-reduced-motion: reduce) { .jt-kids, .jt-caret { transition: none; } }
 .j-new { gap: 4px; border-radius: 10px; }
 .j-list { list-style: none; margin: 0; padding: 0; display: grid; align-content: start; gap: 4px; overflow-y: auto; overscroll-behavior: contain; }
-.j-month { padding: 10px 4px 2px; text-transform: none; }
 .j-item {
   display: grid; gap: 4px; width: 100%; padding: 10px 12px; border: 1px solid transparent; border-radius: 14px; text-align: left; cursor: pointer;
   background: rgb(var(--shade) / 0.22); color: inherit; font: inherit;
@@ -248,8 +228,6 @@ body.splitting-y { cursor: row-resize; }
 .j-i-top { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
 .j-i-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px; font-weight: 500; color: var(--text-strong); }
 .j-i-date { flex: none; text-transform: none; font-size: 11px; }
-.j-i-prev { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; line-clamp: 2; overflow: hidden; font-size: 12.5px; line-height: 1.5; color: var(--text-muted); }
-.j-i-prev:empty { display: none; }
 .j-empty { padding: 10px 4px; font-size: 13px; color: var(--text-subtle); }
 .j-editor { display: grid; grid-template-rows: auto auto minmax(160px, 1fr) auto auto; gap: 12px; min-height: 0; min-width: 0; }
 /* Journal → full view: the page fills Haru's window (the button again or Esc brings it back) */
